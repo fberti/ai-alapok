@@ -263,11 +263,30 @@
 <figure class="u-quote"><blockquote><p>„Az egyetlen tulajdonság különböző értékeinek tárolására alkalmazott több bites, egységként, génként kezelt kromoszómarészlet által felvehető értékeket allél-eknek nevezzük.”</p></blockquote><figcaption>PDF 264. oldal</figcaption></figure>
 <p>Ha tehát egy téglalap négy szín egyikét veheti fel, a színét két bit kódolja. Ez a két bit együtt egy gén, és négy allélja van: 00, 01, 10 és 11. A 12 téglalap kromoszómája így 24 bites lesz.</p>
 <div class="u-example" id="valos-pelda"><strong>Végigvezetett példa · Szám bitekből</strong>
-<p>Egy x számot keresünk a [0; 10] intervallumon, és 8 biten kódoljuk. A 8 bit 0 és 255 közötti egész számot ad. Ezt arányosan vetítjük az intervallumra.</p>
+<p>Egy x számot keresünk a [0; 10] intervallumon, és 8 biten kódoljuk. A 8 bit 0 és 255 közötti egész számot ad, nekünk viszont 0 és 10 közötti szám kell. Ezért a 0–255 skálát <strong>arányosan átskálázzuk</strong> (más szóval rávetítjük) a [0; 10] szakaszra: a 0 a 0-nak, a 255 a 10-nek felel meg, minden köztes érték pedig ugyanabban az arányban kerül közéjük — mintha két egymás alá tett vonalzó beosztásait olvasnánk le.</p>
+<figure class="u-plot" id="vetites-abra">
+<svg viewBox="0 0 460 136" role="img" aria-labelledby="vetites-abra-cim vetites-abra-leiras"><title id="vetites-abra-cim">A 0–255 skála arányos átskálázása a [0; 10] intervallumra</title><desc id="vetites-abra-leiras">Két egymás alatt lévő, azonos hosszúságú számegyenes. A felső 0-tól 255-ig tart (8 bites egész szám), az alsó 0-tól 10-ig (a keresett x szám). A felsőn a 180 a szakasz 70,6 százalékánál áll; innen szaggatott nyíl vezet le az alsó számegyenes azonos, 70,6 százalékos pontjára, a 7,06-hoz.</desc>
+<g class="u-axis">
+<text x="8" y="23">8 bites egész</text><text x="8" y="37">(0…255)</text>
+<path d="M104 28 H442"/><path d="M104 22 V34"/><path d="M442 22 V34"/>
+<text class="u-num" x="104" y="15" text-anchor="middle">0</text><text class="u-num" x="442" y="15" text-anchor="middle">255</text>
+<text x="8" y="102">keresett x</text><text x="8" y="116">[0; 10]</text>
+<path d="M104 106 H442"/><path d="M104 100 V112"/><path d="M442 100 V112"/>
+<text class="u-num" x="104" y="128" text-anchor="middle">0</text><text class="u-num" x="442" y="128" text-anchor="middle">10</text>
+<path class="u-edge-thin" stroke-dasharray="2 3" d="M104 34 V100"/><path class="u-edge-thin" stroke-dasharray="2 3" d="M442 34 V100"/>
+</g>
+<path class="u-curve" d="M104 28 H342.6"/><path class="u-curve" d="M104 106 H342.6"/>
+<path class="u-guide" d="M342.6 33 V96"/><path class="u-guide" style="stroke-dasharray:none" d="M338.1 91 L342.6 98 L347.1 91"/>
+<circle class="u-dot" cx="342.6" cy="28" r="5"/><circle class="u-dot" cx="342.6" cy="106" r="5"/>
+<text class="u-num" x="342.6" y="15" text-anchor="middle" font-weight="bold">180</text>
+<text class="u-num" x="342.6" y="128" text-anchor="middle" font-weight="bold">≈ 7,06</text>
+<text x="333" y="71" text-anchor="end">ugyanaz az arány: 180 / 255 ≈ 70,6%</text>
+</svg>
+<figcaption>A „vetítés” (arányos átskálázás) két egymás alá tett vonalzóként: a 180 a 0–255 skála 70,6%-ánál áll, így a [0; 10] szakasz 70,6%-ához, vagyis 7,06-hoz tartozik.</figcaption></figure>
 <ol class="u-steps">
 <li><p><strong>Egész szám.</strong> A <span class="u-bitstring">10110100</span> kettes számrendszerben 128 + 32 + 16 + 4 = 180.</p></li>
-<li><p><strong>Vetítés.</strong> x = 0 + 10 · 180 / 255 ≈ 7,06.</p></li>
-<li><p><strong>Felbontás.</strong> Két szomszédos kód 10 / 255 ≈ 0,039-cel tér el egymástól. Ennél pontosabban ez a kódolás nem tud x-et megadni. Több bittel finomabb a felbontás, de hosszabb a kromoszóma.</p></li>
+<li><p><strong>Arányos átskálázás (vetítés).</strong> Először megnézzük, a 180 a 0–255 skála hányadrészénél jár: 180 / 255 ≈ 0,706 (az út 70,6%-a). Ugyanennyit lépünk a [0; 10] szakaszon is: x = 0 + 10 · (180 / 255) ≈ 7,06. Általánosan, egy [a; b] intervallumon: x = a + (b − a) · (kód / 255), vagyis a kezdőponthoz hozzáadjuk a szakasz hosszának megfelelő részét.</p></li>
+<li><p><strong>Felbontás.</strong> A 8 bit 255 egyenlő lépésre osztja a 10 hosszú szakaszt, ezért két szomszédos egész kód között 10 / 255 ≈ 0,039 a távolság. Ennél pontosabban ez a kódolás nem tud x-et megadni. Több bittel finomabb a felbontás, de hosszabb a kromoszóma.</p></li>
 </ol></div>
 <p class="u-simple" id="perm-buktato"><strong>Buktató</strong>Permutációs kódolásnál az egyszerű keresztezés hibás utódot adhat. Az előadásdia példájában a két szülő A B C D E F és D E A F C B, a vágás a harmadik város után van (MI6 előadásdia, 17. dia). Az első utód eleje az első szülőből, a vége a másodikból jön: A B C | F C B. Ebben a B és a C kétszer szerepel, a D és az E pedig hiányzik, vagyis ez már nem is útvonal. A második utód, D E A | D E F, ugyanígy rossz. Permutációhoz ezért külön, a sorrendet megőrző operátor kell. Ezt intelligens keresztezésnek nevezik, a 8. rész végén visszatérünk rá.</p>
 <div class="u-lab" id="kod-labor"><span class="u-lab-label">PRÓBÁLD KI / FENOTÍPUS ÉS GENOTÍPUS</span><h3>Fesd ki a téglalapokat, és nézd a kromoszómát.</h3>
