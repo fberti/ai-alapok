@@ -326,10 +326,38 @@
 <p><strong>1. Rátermettség-arányos választás, más néven rulettkerék.</strong> Minden egyed akkora szeletet kap egy képzeletbeli rulettkeréken, amekkora a rátermettsége. Annak a valószínűsége, hogy az i-edik egyedet választjuk:</p>
 <p class="u-formula"><span class="u-big">p<sub>i</sub> = f<sub>i</sub> / (f<sub>1</sub> + f<sub>2</sub> + … + f<sub>n</sub>)</span><span>f<sub>i</sub> az i-edik egyed rátermettsége, n a populáció mérete.</span></p>
 <div class="u-example" id="rulett-pelda"><strong>Végigvezetett példa · Négy pörgetés</strong>
+<p>A fenti táblázat négy egyedének rátermettsége A: 2, B: 3, C: 4 és D: 1. Képzeljük el a rulettkerék peremét kiegyenesítve, egy 0-tól 1-ig tartó szalagként: ezen minden egyed akkora <strong>szeletet</strong> (szakaszt) kap, amekkora a részesedése az összrátermettségből.</p>
+<figure class="u-plot" id="rulett-abra">
+<svg viewBox="0 0 460 128" role="img" aria-labelledby="rulett-abra-cim rulett-abra-leiras"><title id="rulett-abra-cim">A rulettkerék négy szelete a [0; 1) szalagon és a négy véletlen pörgetés</title><desc id="rulett-abra-leiras">Egy 0-tól 1-ig tartó vízszintes szalag négy egymás melletti szeletre osztva: A a [0; 0,2), B a [0,2; 0,5), C a [0,5; 0,9), D a [0,9; 1) szakasz. Alulról négy nyíl mutatja a véletlen pörgetéseket: a 0,07 az A-ba, a 0,31 a B-be, a 0,55 és a 0,82 a C-be esik.</desc>
+<g class="u-axis">
+<text class="u-num" x="24" y="18" text-anchor="middle">0</text><path d="M24 22 V32"/>
+<text class="u-num" x="104" y="18" text-anchor="middle">0,2</text><path d="M104 22 V32"/>
+<text class="u-num" x="224" y="18" text-anchor="middle">0,5</text><path d="M224 22 V32"/>
+<text class="u-num" x="384" y="18" text-anchor="middle">0,9</text><path d="M384 22 V32"/>
+<text class="u-num" x="424" y="18" text-anchor="middle">1</text><path d="M424 22 V32"/>
+</g>
+<rect x="24" y="32" width="80" height="32" fill="var(--u-s3)" fill-opacity=".18" stroke="var(--u-s3)" stroke-width="1.5"/>
+<rect x="104" y="32" width="120" height="32" fill="var(--u-s2)" fill-opacity=".18" stroke="var(--u-s2)" stroke-width="1.5"/>
+<rect x="224" y="32" width="160" height="32" fill="var(--u-s4)" fill-opacity=".20" stroke="var(--u-s4)" stroke-width="1.5"/>
+<rect x="384" y="32" width="40" height="32" fill="var(--u-s1)" fill-opacity=".16" stroke="var(--u-s1)" stroke-width="1.5"/>
+<text x="64" y="46" text-anchor="middle" font-weight="bold">A</text><text class="u-num" x="64" y="59" text-anchor="middle">+0,2</text>
+<text x="164" y="46" text-anchor="middle" font-weight="bold">B</text><text class="u-num" x="164" y="59" text-anchor="middle">+0,3</text>
+<text x="304" y="46" text-anchor="middle" font-weight="bold">C</text><text class="u-num" x="304" y="59" text-anchor="middle">+0,4</text>
+<text x="404" y="46" text-anchor="middle" font-weight="bold">D</text><text class="u-num" x="404" y="59" text-anchor="middle">+0,1</text>
+<path class="u-guide" d="M52 88 V69"/><path class="u-guide" style="stroke-dasharray:none" d="M48 73 L52 67 L56 73"/><circle class="u-dot" cx="52" cy="91" r="4"/>
+<text class="u-num" x="52" y="108" text-anchor="middle">0,07</text><text x="52" y="122" text-anchor="middle" font-weight="bold">→ A</text>
+<path class="u-guide" d="M148 88 V69"/><path class="u-guide" style="stroke-dasharray:none" d="M144 73 L148 67 L152 73"/><circle class="u-dot" cx="148" cy="91" r="4"/>
+<text class="u-num" x="148" y="108" text-anchor="middle">0,31</text><text x="148" y="122" text-anchor="middle" font-weight="bold">→ B</text>
+<path class="u-guide" d="M244 88 V69"/><path class="u-guide" style="stroke-dasharray:none" d="M240 73 L244 67 L248 73"/><circle class="u-dot" cx="244" cy="91" r="4"/>
+<text class="u-num" x="244" y="108" text-anchor="middle">0,55</text><text x="244" y="122" text-anchor="middle" font-weight="bold">→ C</text>
+<path class="u-guide" d="M352 88 V69"/><path class="u-guide" style="stroke-dasharray:none" d="M348 73 L352 67 L356 73"/><circle class="u-dot" cx="352" cy="91" r="4"/>
+<text class="u-num" x="352" y="108" text-anchor="middle">0,82</text><text x="352" y="122" text-anchor="middle" font-weight="bold">→ C</text>
+</svg>
+<figcaption>A négy szelet egymás mellé téve kiadja a [0; 1) szalagot. A felső számok a szeletek összeadott határai, az alsó nyilak pedig a négy véletlen pörgetés helyét mutatják.</figcaption></figure>
 <ol class="u-steps">
-<li><p><strong>Valószínűségek.</strong> Az összeg 2 + 3 + 4 + 1 = 10. Így p<sub>A</sub> = 0,2, p<sub>B</sub> = 0,3, p<sub>C</sub> = 0,4, p<sub>D</sub> = 0,1.</p></li>
-<li><p><strong>Szeletek.</strong> Egymás után felmérve: A a [0; 0,2), B a [0,2; 0,5), C a [0,5; 0,9), D a [0,9; 1) szakasz.</p></li>
-<li><p><strong>Pörgetés.</strong> A gép 0 és 1 közötti véletlen számokat sorsol: 0,55, 0,31, 0,82 és 0,07. Ezek C-be, B-be, C-be és A-ba esnek. A kiválasztott szülők: C, B, C, A.</p></li>
+<li><p><strong>Valószínűségek (a szeletek hossza).</strong> Az összrátermettség 2 + 3 + 4 + 1 = 10. Minden egyed rátermettségét elosztjuk 10-zel: p<sub>A</sub> = 2 / 10 = 0,2 (20%), p<sub>B</sub> = 3 / 10 = 0,3 (30%), p<sub>C</sub> = 4 / 10 = 0,4 (40%), p<sub>D</sub> = 1 / 10 = 0,1 (10%).</p></li>
+<li><p><strong>Szeletek (a határok összeadása).</strong> A négy sávot rés nélkül egymás mellé rakjuk 0-tól 1-ig, ezért a határokat sorban összeadva kapjuk meg. A a [0; 0,2) szakaszt kapja (0 + 0,2 = 0,2). B ott kezdődik, ahol A véget ért, így a [0,2; 0,5) szakasz az övé (0,2 + 0,3 = 0,5). C innen megy tovább 0,4-et, ezért [0,5; 0,9) (0,5 + 0,4 = 0,9). D a maradék 0,1-et kapja: [0,9; 1). A szögletes zárójel beleérti a bal határt, a kerek nem érti bele a jobbat, így egy határszám (például 0,5) csak egy egyedhez, itt C-hez tartozik.</p></li>
+<li><p><strong>Pörgetés.</strong> A gép minden pörgetésnél sorsol egy tetszőleges véletlen számot 0 és 1 között — ezek nem számított értékek, hanem véletlen húzások. Tegyük fel, hogy most ez a négy szám jön ki: 0,55, 0,31, 0,82 és 0,07. Megnézzük, melyik szeletbe esnek: 0,55 a [0,5; 0,9) szakaszban van → <strong>C</strong>; 0,31 a [0,2; 0,5)-ben → <strong>B</strong>; 0,82 a [0,5; 0,9)-ben → <strong>C</strong>; 0,07 a [0; 0,2)-ben → <strong>A</strong>. A kiválasztott négy szülő tehát: C, B, C, A.</p></li>
 </ol></div>
 <p>Gyakran úgy fogalmaznak, hogy a kiválasztás valószínűsége a populáció átlagos rátermettségéhez viszonyított rátermettséggel arányos. Ez ugyanaz: f<sub>i</sub> osztva az átlaggal azt adja meg, hányszor várjuk az egyedet n húzás közül. A C-nél 4 / 2,5 = 1,6, vagyis négy húzásból átlagosan 1,6-szor kerül sorra. Érdemes azt is tudni, hogy a rátermettség gyakran maga a függvényérték, ritkábban csak egy kiválasztáshoz használt jellemző.</p>
 <p>A kurzus hátizsákprogramja a Python <code>random.choices</code> függvényével pörget.</p>
