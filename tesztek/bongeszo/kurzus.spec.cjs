@@ -5,8 +5,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const pages = ['index.html', 'eloadasfelvetelek.html', 'fogalomtar.html', ...fs.readdirSync(path.join(root, 'fejezetek')).filter(f => /^\d\d-.*\.html$/.test(f)).sort().map(f => `fejezetek/${f}`)];
 
-test('Mind a tizenegy fejezet szerepel, és minden oldal közvetlenül megnyitva és újratöltve hibátlan', async ({page}) => {
-  expect(pages.filter(p => p.startsWith('fejezetek/'))).toHaveLength(11);
+test('Mind a tizenkét fejezet szerepel, és minden oldal közvetlenül megnyitva és újratöltve hibátlan', async ({page}) => {
+  expect(pages.filter(p => p.startsWith('fejezetek/'))).toHaveLength(12);
   for (const p of pages) {
     const errors = [];
     const onErr = e => errors.push(e.message);
@@ -81,7 +81,7 @@ test('A kereszthivatkozás a jobb oldali sávban nyílik, a célhoz görget, kö
 test('Az Oldalsáv gomb tartalomlistát nyit, és onnan egy szakasz a sávban olvasható', async ({page}) => {
   await page.goto('fejezetek/01-mi-es-intelligencia.html');
   await page.locator('[data-xref-browse]').click();
-  await expect(page.locator('.xref-chapter')).toHaveCount(12);
+  await expect(page.locator('.xref-chapter')).toHaveCount(13);
   await page.locator('.xref-search').fill('rezolucio');
   const hit = page.locator('.xref-chapter:not([hidden]) li:not([hidden]) a').first();
   await expect(hit).toBeVisible();

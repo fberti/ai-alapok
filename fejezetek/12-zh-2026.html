@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3eb">
+<meta name="description" content="A 2026. december 5-i zárthelyi dolgozat mind a tizenegy feladata részletesen kidolgozva: igaz–hamis állítások indoklással, kifejtős mintaválaszok, előreláncolás, propozíciós és predikátumlogikai rezolúció, mélységi keresés és A*, genetikus algoritmus, neurális háló küszöb- és softmax-kimenettel, fuzzy szimuláció.">
+<title>12 · A 2026-os zh kidolgozva | MI-alapok</title>
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/theme.js?v=3"></script>
+<script defer src="../assets/js/xref.js"></script>
+<script defer src="../assets/js/labor-teljes.js"></script>
+<script defer src="../assets/js/kod-tippek.js"></script>
+<link rel="stylesheet" href="../assets/css/course.css?v=5">
+<link rel="stylesheet" href="../assets/css/chapter-eleven.css">
+<script defer src="../assets/js/chapter-twelve.js"></script>
+</head>
+<body id="top" class="chapter-eleven chapter-twelve" data-chapter="12">
+<a class="skip" href="#tartalom">Ugrás a tananyaghoz</a>
+<header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark">mi.</span> ALAPOK <span class="brand-note">/ interaktív jegyzet</span></a><div class="header-actions"><a href="../index.html#fejezetek">← Összes fejezet</a><button class="theme-toggle" type="button" role="switch" aria-checked="false" data-theme-toggle><span class="theme-toggle-icon" aria-hidden="true"></span><span class="visually-hidden">Sötét mód</span></button></div></header>
+
+<div class="chapter-layout">
+<nav class="toc" aria-label="Fejezet tartalomjegyzéke"><a class="toc-home" href="../index.html">← Főoldal</a><p class="eyebrow">12 / EBBEN A FEJEZETBEN</p><ol>
+<li><a href="#terkep">A zh térképe</a></li>
+<li><a href="#igaz-hamis">1. Igaz vagy hamis?</a></li>
+<li><a href="#lancolas-elmelet">2. Előreláncolás és szakértőrendszer</a></li>
+<li><a href="#neuron">3. A mesterséges neuron</a></li>
+<li><a href="#futes">4. Bekapcsol-e a fűtés?</a></li>
+<li><a href="#propozicios">5. Propozíciós rezolúció</a></li>
+<li><a href="#predikatum">6. Predikátumlogika</a></li>
+<li><a href="#kereses">7. Mélységi keresés és A*</a></li>
+<li><a href="#genetikus">8. Genetikus algoritmus</a></li>
+<li><a href="#halo">9. Háló küszöbbel</a></li>
+<li><a href="#softmax">10. Háló softmaxszal</a></li>
+<li><a href="#fuzzy">11. Fuzzy szabályozó</a></li>
+<li><a href="#dontes">Melyik feladat, milyen menet?</a></li>
+<li><a href="#fogalmak">Fogalomkártyák</a></li>
+<li><a href="#kviz">Kvíz · szabadon választható</a></li>
+<li><a href="#osszegzes">Összefoglaló</a></li>
+<li><a href="#forrasok">Források</a></li>
+</ol></nav>
+
+<main id="tartalom" class="chapter-main">
+<header class="chapter-hero">
+<p class="eyebrow">12. FEJEZET / A 2026-OS ZH KIDOLGOZVA</p>
+<h1>Tizenegy feladat, száz pont,<br><em>minden lépés leírva.</em></h1>
+<p class="lead">Ez a fejezet a 2026. december 5-i zárthelyi dolgozat mind a tizenegy feladatát megoldja, a feladatlap sorrendjében. Minden feladatnál megtalálod a feladat szövegét, a teljes megoldást és a magyarázatot: miért éppen ez a lépés következik, hol lehet elrontani, és mit érdemes a feladatlapra leírni.</p>
+<div class="u-scene"><p><strong>Egy évvel a minta után.</strong> Ha a <a class="xref" href="11-zh-gyakorlo.html#terkep">11. fejezet</a> minta-zh-ját már végigcsináltad, ismerős lesz a lap. A 2026-os zh hat feladata szinte szóról szóra ugyanaz: a gráf, a lámpák, a fuzzy szabálybázis, a két kifejtős kérdés és tizenhárom igaz–hamis állítás. Öt feladat viszont új: két új állítás, egy gyakorlati előreláncolás, két új rezolúciós feladat, egy háló küszöb- és lineáris kimenettel, és egy háló softmax-kimenettel.</p>
+<p>Ezért minden feladatnál jelezzük, mi újdonság a mintához képest. A régi feladatokat is teljesen kidolgozzuk, hogy a fejezet önmagában is használható legyen.</p></div>
+<ul class="u-meta"><li>Forrás: zárthelyi dolgozat (2026. 12. 05.), 11 feladat, 100 pont, 14 oldal</li><li>5 új feladattípus</li><li>2 újrarajzolt háló, 2 keresőfa</li><li>10 opcionális kvízkérdés</li></ul>
+<div class="u-goals"><strong>A fejezet végére…</strong><ul>
+<li>tudod, melyik feladat melyik fejezetre épül, és miben tér el a 2025-ös mintától;</li>
+<li>egy előreláncolást lépésről lépésre, ténybázisokkal és a szabályok sorszámával le tudsz vezetni;</li>
+<li>a propozíciós és a predikátumlogikai rezolúciót végig tudod vinni a megfeleltetésektől a szöveges válaszig;</li>
+<li>egy hálót küszöb-, lineáris és softmax-kimenettel is ki tudsz értékelni, és meg tudod mondani, melyik osztályt választja;</li>
+<li>a mélységi keresést és az A*-ot fronttáblázattal vezeted, a fuzzy szimulációt súlyponttal zárod, a genetikus algoritmus egy generációját egyetlen táblázatban viszed végig.</li>
+</ul></div>
+<ol class="u-flow" id="utiterv" aria-label="A fejezet útja">
+<li><strong>1 · TÉRKÉP</strong><a href="#terkep">Mi van a zh-ban</a>, és mi az új.</li>
+<li><strong>2 · ELMÉLET</strong><a href="#igaz-hamis">Igaz–hamis</a>, <a href="#lancolas-elmelet">szakértőrendszer</a>, <a href="#neuron">neuron</a>.</li>
+<li><strong>3 · LOGIKA</strong><a href="#futes">Előreláncolás</a>, <a href="#propozicios">propozíciós</a> és <a href="#predikatum">predikátumlogikai</a> rezolúció.</li>
+<li><strong>4 · KERESÉS ÉS GA</strong><a href="#kereses">Mélységi és A*</a>, <a href="#genetikus">egy generáció</a>.</li>
+<li><strong>5 · HÁLÓK ÉS FUZZY</strong><a href="#halo">Küszöb</a>, <a href="#softmax">softmax</a>, <a href="#fuzzy">súlypont</a>.</li>
+</ol>
+<noscript><p class="u-simple"><strong>JavaScript nélkül</strong>Minden feladat, megoldás és ábra olvasható. Csak a kvíz kiértékelése igényel JavaScriptet.</p></noscript>
+</header>
+
+<!-- 01 · TÉRKÉP -->
+<section id="terkep" class="chapter-section"><span class="section-index">01 / A ZH TÉRKÉPE</span>
+<h2>Tizenegy feladat, két rész, öt újdonság.</h2>
+<p>A dolgozat két részből áll. Az <strong>I. Elmélet</strong> három feladata 30 pontot ér, pontosan úgy, mint a mintában. A <strong>II. Gyakorlat</strong> nyolc feladata 70 pontot ér. A gyakorlati rész feladatai rövidebbek lettek, viszont több van belőlük: a minta 25 pontos keresési feladata most 15 pontot ér, és bekerült egy gyakorlati előreláncolás meg egy második hálós feladat. A táblázat azt is mutatja, melyik fejezetben tanultad az adott anyagot, és mi változott a 2025-ös mintához képest.</p>
+<div class="u-table-wrap"><table class="u-table u-points" id="zh26-pontok"><caption>A 2026. december 5-i zh feladatai, pontjai és a hozzájuk tartozó fejezetek. A sáv hossza a pontszámmal arányos.</caption>
+<thead><tr><th>Feladat</th><th>Mit kérnek?</th><th>Pont</th><th>A mintához képest</th><th>Hol tanulod?</th></tr></thead><tbody>
+<tr><td><a href="#igaz-hamis">1.</a></td><td>15 igaz–hamis állítás</td><td>15 <span class="u-pbar" style="width:45px" aria-hidden="true"></span></td><td>13 azonos, 2 új (A*, softmax)</td><td>1–10. fejezet</td></tr>
+<tr><td><a href="#lancolas-elmelet">2.</a></td><td>Előreláncolás és a szakértőrendszer ábrája</td><td>10 <span class="u-pbar" style="width:30px" aria-hidden="true"></span></td><td>azonos</td><td><a class="xref" href="02-tudasbazisok.html#felepites">2. fejezet</a></td></tr>
+<tr><td><a href="#neuron">3.</a></td><td>A mesterséges neuron ábrával</td><td>5 <span class="u-pbar" style="width:15px" aria-hidden="true"></span></td><td>azonos</td><td><a class="xref" href="06-neuralis-halozatok.html#neuron">6. fejezet</a></td></tr>
+<tr><td><a href="#futes">4.</a></td><td>Előreláncolás egy épületvezérlőn</td><td>10 <span class="u-pbar" style="width:30px" aria-hidden="true"></span></td><td><strong>új</strong></td><td><a class="xref" href="02-tudasbazisok.html#lancolas">2. fejezet</a></td></tr>
+<tr><td><a href="#propozicios">5.</a></td><td>Propozíciós formalizálás és rezolúció</td><td>8 <span class="u-pbar" style="width:24px" aria-hidden="true"></span></td><td>új mondatok, a minta szerkezetével</td><td><a class="xref" href="04-formalis-logika.html#zh-menet">4. fejezet</a></td></tr>
+<tr><td><a href="#predikatum">6.</a></td><td>Predikátumlogikai formalizálás és rezolúció</td><td>8 <span class="u-pbar" style="width:24px" aria-hidden="true"></span></td><td><strong>új</strong></td><td><a class="xref" href="04-formalis-logika.html#pl-rezolucio">4. fejezet</a></td></tr>
+<tr><td><a href="#kereses">7.</a></td><td>Mélységi keresés (7) és A* (8) egy súlyozott gráfon</td><td>15 <span class="u-pbar" style="width:45px" aria-hidden="true"></span></td><td>azonos gráf, kevesebb pont</td><td><a class="xref" href="09-neminformalt-kereses.html#melysegi">9.</a> és <a class="xref" href="10-informalt-kereses.html#a-csillag">10. fejezet</a></td></tr>
+<tr><td><a href="#genetikus">8.</a></td><td>Egy generáció a 8 lámpás feladaton</td><td>10 <span class="u-pbar" style="width:30px" aria-hidden="true"></span></td><td>azonos</td><td><a class="xref" href="08-genetikus-algoritmusok.html#gyak-zh">8. fejezet</a></td></tr>
+<tr><td><a href="#halo">9.</a></td><td>Előreterjesztés: ReLU, küszöb, lineáris kimenet</td><td>5 <span class="u-pbar" style="width:15px" aria-hidden="true"></span></td><td><strong>új háló</strong></td><td><a class="xref" href="06-neuralis-halozatok.html#gyak-elorejatszas">6. fejezet</a></td></tr>
+<tr><td><a href="#softmax">10.</a></td><td>Ugyanez ReLU-val és softmax-kimenettel</td><td>4 <span class="u-pbar" style="width:12px" aria-hidden="true"></span></td><td><strong>új</strong></td><td><a class="xref" href="06-neuralis-halozatok.html#aktivacio">6. fejezet</a></td></tr>
+<tr><td><a href="#fuzzy">11.</a></td><td>Fuzzy szimuláció súlypont-módszerrel</td><td>10 <span class="u-pbar" style="width:30px" aria-hidden="true"></span></td><td>azonos</td><td><a class="xref" href="05-prolog-es-fuzzy.html#zh-gyakorlas">5. fejezet</a></td></tr>
+</tbody></table></div>
+<p class="u-key">A 100 pontból körülbelül 60 a mintával azonos feladatokra jár. Aki a 11. fejezetet végigcsinálta, ezeket biztosan meg tudja oldani. A maradék 40 pont új mondatokat és két új aktivációs függvényt kér, de a menetük ugyanaz.</p>
+<p>A gyakorlati feladatoknál a pontok a részeredményekért járnak. Ezért ebben a fejezetben minden megoldás úgy épül fel, ahogy a feladatlapra is érdemes írni: először az, amit leolvasol vagy rögzítesz, aztán a lépések sorban, végül a válasz egy mondatban.</p>
+<ol class="u-steps" id="hasznalat">
+<li><strong>Olvasd el a feladatot.</strong> A szövege idézetként szerepel, a feladatlap oldalszámával.</li>
+<li><strong>Oldd meg papíron.</strong> A megoldás közvetlenül alatta áll; takard le, amíg dolgozol.</li>
+<li><strong>Vesd össze a lépéseket.</strong> Nem elég, ha a végeredmény egyezik. Nézd meg, minden részeredményt leírtál-e, amiért pont jár.</li>
+<li><strong>Gyakorolj tovább.</strong> Minden feladat végén van egy hivatkozás a megfelelő fejezet gyakorló feladataira.</li>
+</ol>
+</section>
+
+<!-- 02 · IGAZ VAGY HAMIS -->
+<section id="igaz-hamis" class="chapter-section"><span class="section-index">02 / 1. FELADAT · 15 PONT</span>
+<h2>Igaz vagy hamis? Tizenöt állítás, egy-egy pontért.</h2>
+<figure class="u-quote"><blockquote><p>„Melyik állítás igaz és melyik hamis?”</p></blockquote><figcaption>Zh (2026. 12. 05.), 1. feladat, 1. oldal, 15 pont</figcaption></figure>
+<p>A tizenöt állításból tizenhárom szó szerint megegyezik a minta-zh állításaival, csak más sorrendben. Két állítás új: az (a) az A* keresésről és az (i) a softmax aktivációs függvényről; ezeket <strong>ÚJ</strong> jelzi. Minden állítás mellé egy rövid indoklás kerül. A feladatlapon nem kell indokolni, de az indoklás segít megjegyezni, miért az a jó válasz. Az állítások szó szerint a feladatlapról származnak (1. oldal).</p>
+<ol type="a" class="u-tf" id="tf26">
+<li><p><span class="u-tag">ÚJ</span> „Az A* keresés csak az eddig megtett távolságot veszi figyelembe.”</p><p><span class="u-verdict u-h">Hamis.</span> Az A* két dolgot ad össze: az eddig megtett út költségét, g(n)-t, és a hátralévő út becslését, h(n)-t. A front sorrendjét az f(n) = g(n) + h(n) adja. Ha csak a g(n) számítana, az az <a class="xref" href="09-neminformalt-kereses.html#egyenletes">egyenletes költségű keresés</a> lenne; ha csak a h(n), az a mohó legjobb-első keresés. Az A* éppen a kettő egyensúlya. A csapda a „csak” szó. Lásd: <a class="xref" href="10-informalt-kereses.html#a-csillag">10. fejezet, A*</a>.</p></li>
+<li><p>„A mutáció operátor célja a populáció sokszínűségének növelése.”</p><p><span class="u-verdict u-i">Igaz.</span> A mutáció egy-egy gént véletlenszerűen megváltoztat. Így olyan générték is bekerülhet, amely egyik szülőben sincs meg. Ez megakadályozza, hogy a populáció egyforma egyedekből álljon, és egy helyi optimumon ragadjon. Lásd: <a class="xref" href="08-genetikus-algoritmusok.html#mutacio">8. fejezet, mutáció</a>.</p></li>
+<li><p>„A PROLOG nyelvben létezik a visszalépés mechanizmus.”</p><p><span class="u-verdict u-i">Igaz.</span> A visszalépés (backtracking) a Prolog működésének alapja. Ha egy cél nem teljesül, a Prolog visszatér a legutóbbi választási ponthoz, és a következő illeszkedő tényt vagy szabályt próbálja. Lásd: <a class="xref" href="05-prolog-es-fuzzy.html#mukodes">5. fejezet, illesztés és visszalépés</a>.</p></li>
+<li><p>„Az esetalapú következtetésben egzakt illesztéssel történik a visszakeresés.”</p><p><span class="u-verdict u-h">Hamis.</span> Az esetalapú következtetés a <em>leghasonlóbb</em> régi esetet keresi, nem a pontosan egyezőt. Egy új eset szinte soha nem egyezik meg pontosan egy régivel, ezért egzakt illesztéssel legtöbbször semmit sem találna. Lásd: <a class="xref" href="03-tudasreprezentacio.html#cbr">3. fejezet, esetalapú következtetés</a>.</p></li>
+<li><p>„A Turing-teszt célja, hogy eldöntse, egy gép képes-e emberhez hasonlóan gondolkodni.”</p><p><span class="u-verdict u-i">Igaz.</span> Turing a „tud-e gondolkodni egy gép?” kérdést cserélte le egy ellenőrizhető játékra: ha a kérdező írásban nem tudja megkülönböztetni a gépet az embertől, a gépet intelligensnek tekintjük. Hogy a játék ezt valóban méri-e, vitatott, de a teszt célja ez. Lásd: <a class="xref" href="01-mi-es-intelligencia.html#turing">1. fejezet, az utánzós játék</a>.</p></li>
+<li><p>„A szemantikus hálóban vannak alapértelmezett értékek.”</p><p><span class="u-verdict u-h">Hamis</span> a kurzus felosztása szerint. Az alapértelmezett érték (alapérték) a <em>keretek</em> újdonsága: egy rekeszhez tartozik, és akkor érvényes, ha nincs konkrétabb adat. A szemantikus háló csomópontokból és címkézett élekből áll; abban nincs külön tárolt alapérték. Lásd: <a class="xref" href="03-tudasreprezentacio.html#keretek">3. fejezet, keretek</a> és a <a class="xref" href="03-tudasreprezentacio.html#halo-alapertek">kiegészítés a háló alapértelmezéseiről</a>.</p></li>
+<li><p>„A részletes tudás kinyerésének tárgya a terület szakértõjétõl a privát tudásának megszerzése, mely tudás több éves tanulást és tapasztalatot tükröz.”</p><p><span class="u-verdict u-i">Igaz.</span> Ez szinte szó szerint a részletes tudás meghatározása a tudásbázis-építés lépései között. A „privát” itt azt jelenti, hogy ez a tudás nincs leírva sehol, csak a szakértő fejében van. Lásd: <a class="xref" href="02-tudasbazisok.html#reszletes">2. fejezet, részletes tudás</a>.</p></li>
+<li><p>„A szabályalapú rendszerek egyik előnye, hogy könnyen bővíthetők új szabályokkal.”</p><p><span class="u-verdict u-i">Igaz.</span> Ez a modularitás: minden szabály önálló tudásdarab, ezért egy újat a többi átírása nélkül hozzá lehet adni. Lásd: <a class="xref" href="02-tudasbazisok.html#elony-hatrany">2. fejezet, erős és gyenge pontok</a>.</p></li>
+<li><p><span class="u-tag">ÚJ</span> „A softmax aktivációs függvény többosztályos osztályozási problémákban használható.”</p><p><span class="u-verdict u-i">Igaz.</span> A softmax a kimeneti réteg összes potenciálját egyszerre alakítja át 0 és 1 közötti, összesen 1-et adó számokká. Ezek az egyes osztályok valószínűségeként olvashatók, és a legnagyobb potenciálhoz tartozik a legnagyobb valószínűség. Ezért a softmax a többosztályos osztályozás szokásos kimeneti függvénye. Éppen ezt használja a <a class="xref" href="#softmax">10. feladat</a> is (Cica vagy Kutya). Lásd: <a class="xref" href="06-neuralis-halozatok.html#aktivacio">6. fejezet, aktivációs függvények és softmax</a>.</p></li>
+<li><p>„A rejtett rétegek száma nem befolyásolja a hálózat tanulási képességét.”</p><p><span class="u-verdict u-h">Hamis.</span> Rejtett réteg nélkül a háló csak egyenessel (síkkal) elválasztható feladatokat tud megtanulni; a XOR-t például nem. Túl sok réteggel és neuronnal viszont a háló túlilleszthet. A rétegek száma tehát erősen befolyásolja, mit tud megtanulni. A csapda a „nem befolyásolja”. Lásd: <a class="xref" href="06-neuralis-halozatok.html#tobbretegu">6. fejezet, több réteg</a>.</p></li>
+<li><p>„A propozíciós logikában vannak univerzális és egzisztenciális kvantorok.”</p><p><span class="u-verdict u-h">Hamis.</span> A ∀ („minden”) és a ∃ („van olyan”) a predikátumlogika jele. A propozíciós logika egész állításokat jelöl betűkkel; nincsenek benne változók, amelyekre kvantor vonatkozhatna. Lásd: <a class="xref" href="04-formalis-logika.html#pl-jelkeszlet">4. fejezet, a predikátumlogika jelkészlete</a>.</p></li>
+<li><p>„A keresési front a fa leveleit jelenti.”</p><p><span class="u-verdict u-i">Igaz</span> a kurzus meghatározása szerint, és a zh ezt várja. Pontosabban a front a keresőfa <em>még meg nem vizsgált</em> leveleinek halmaza: azok a csomópontok, amelyeket már felvettünk, de még nem léptünk beléjük. Lásd: <a class="xref" href="09-neminformalt-kereses.html#fix-front">9. fejezet, kiigazítás a frontról</a>.</p></li>
+<li><p>„A genetikus algoritmusokban a fitnesz függvény értékeli az egyedek jóságát.”</p><p><span class="u-verdict u-i">Igaz.</span> A fitnesz minden egyedhez egy számot rendel: minél nagyobb, annál jobb megoldás az egyed. A kiválasztás és a túlélés erre a számra épül. A <a class="xref" href="#genetikus">8. feladatban</a> a fitnesz a lámpák összes fényereje. Lásd: <a class="xref" href="08-genetikus-algoritmusok.html#kivalasztas">8. fejezet, kiválasztás</a>.</p></li>
+<li><p>„A logikai kifejezés tautológia, ha minden helyettesítésre igaz értéket ad.”</p><p><span class="u-verdict u-i">Igaz.</span> Ez a tautológia meghatározása; példa: p ∨ ¬p. Ha egy kifejezés minden helyettesítésre hamis, az ellentmondás; ha van igaz és hamis helyettesítése is, az kielégíthető. Lásd: <a class="xref" href="04-formalis-logika.html#harom-fajta">4. fejezet, mindig igaz, néha igaz, soha</a>.</p></li>
+<li><p>„A szakértőrendszerek a szakértőknél sokkal rosszabb színvonalon tudják megoldani a problémákat”</p><p><span class="u-verdict u-h">Hamis.</span> A saját szűk szakterületükön a jó szakértőrendszerek szakértői színvonalon dolgoznak; ezért érdemes őket megépíteni. A gyengéjük a szűk terület és a merevség, nem a színvonal. Lásd: <a class="xref" href="01-mi-es-intelligencia.html#szakerto">1. fejezet, szakértőrendszerek</a>.</p></li>
+</ol>
+<p class="u-key">Megoldókulcs: (a) H, (b) I, (c) I, (d) H, (e) I, (f) H, (g) I, (h) I, (i) I, (j) H, (k) H, (l) I, (m) I, (n) I, (o) H. Hat hamis, kilenc igaz.</p>
+<p>A hat hamis állítás három mintát követ. Ha ezeket felismered, egy ismeretlen állításnál is tudod, hová nézz.</p>
+<div class="u-compare" id="tf-mintak">
+<div><span class="u-tag">ABSZOLÚT SZÓ</span><p>„<strong>csak</strong> az eddig megtett távolságot”, „<strong>nem</strong> befolyásolja”, „<strong>sokkal</strong> rosszabb”. Egy ilyen szó gyakran hamissá tesz egy egyébként jó gondolatot.</p></div>
+<div><span class="u-tag">FELCSERÉLT FOGALOM</span><p>Propozíciós ↔ predikátumlogika (kvantorok), szemantikus háló ↔ keret (alapérték). Az állítás igaz lenne, ha a másik fogalomról szólna.</p></div>
+<div><span class="u-tag">TÚL SZIGORÚ FELTÉTEL</span><p>„<strong>egzakt</strong> illesztés” a hasonlóság helyett. A valódi módszer engedékenyebb, mint amit az állítás mond.</p></div>
+</div>
+<p>További 36 hasonló állítást a <a class="xref" href="11-zh-gyakorlo.html#gyak-tf-uj">11. fejezet gyakorló blokkja</a> tartalmaz.</p>
+</section>
+
+<!-- 03 · ELŐRELÁNCOLÁS – ELMÉLET -->
+<section id="lancolas-elmelet" class="chapter-section"><span class="section-index">03 / 2. FELADAT · 10 PONT</span>
+<h2>A szakértőrendszer ábrája és az előreláncolás ciklusa.</h2>
+<figure class="u-quote"><blockquote><p>„Ismerte a következtetési működést előrehaladó szabályláncolás esetében, és a szabályalapú tudásszemléltetést alkalmazó szakértőrendszer felépítésének ábráját!”</p></blockquote><figcaption>Zh (2026. 12. 05.), 2. feladat, 2. oldal, 10 pont. A feladatlapon „Ismerte” áll, nyilván „Ismertesse” helyett. A szöveg azonos a minta-zh 2. feladatával.</figcaption></figure>
+<p>A kérdés két részből áll: egy ábrából és egy működésleírásból. A jó válasz mindkettőt tartalmazza, és egy kis példával mutatja meg, hogy a menetet érted is. Az anyagot a <a class="xref" href="02-tudasbazisok.html#felepites">2. fejezet</a> tárgyalja.</p>
+<p><strong>Az ábra.</strong> A szabályalapú szakértőrendszer négy fő részből áll. Fent egymás mellett a szabálybázis és a ténybázis, ezek együtt a tudásbázis. Alattuk a következtető automata (következtetőgép), legalul a kezelői interfész. A nyilak az információ útját mutatják.</p>
+<div class="u-arch" id="szakerto-abra" role="img" aria-label="A szabályalapú szakértőrendszer felépítése: fent a szabálybázis és a ténybázis, alattuk a következtető automata, legalul a kezelői interfész. A szabálybázisból egy nyíl megy az automatához, a ténybázis és az automata között két irányú a nyíl, az automata és az interfész között is.">
+<div><strong>SZABÁLYBÁZIS</strong>HA … AKKOR … szabályok</div>
+<div><strong>TÉNYBÁZIS</strong>Tény₁, Tény₂, …</div>
+<div class="u-arr">↓ csak olvassa</div>
+<div class="u-arr">↕ olvassa és új tényekkel bővíti</div>
+<div class="u-wide"><strong>KÖVETKEZTETŐ AUTOMATA</strong>illeszt, választ, alkalmaz</div>
+<div class="u-arr u-wide">↕ kérdések és adatok · válasz és indoklás</div>
+<div class="u-wide"><strong>KEZELŐI INTERFÉSZ</strong>a felhasználó felé</div>
+</div>
+<p>Az ábra elemeinek szerepe röviden. A <strong>szabálybázis</strong> a szakértő tudását tárolja HA feltétel AKKOR következmény alakú szabályokban; a következtető automata csak olvassa, ezért onnan egyetlen nyíl megy lefelé. A <strong>ténybázis</strong> az aktuális esetről ismert tényeket tartalmazza. Ez működés közben bővül, ezért a nyíl kétirányú: az automata olvassa a tényeket, és visszaírja az újakat. A <strong>következtető automata</strong> a szabályokat a tényekre alkalmazza. A <strong>kezelői interfész</strong> kérdez a felhasználótól, és megmutatja az eredményt, sokszor az indoklással együtt.</p>
+<p><strong>A működés.</strong> Előreláncolásnál a rendszer a tényekből indul ki, és addig alkalmaz szabályokat, amíg el nem éri a célt, vagy amíg van alkalmazható szabály. Egy kör négy lépésből áll; ezt mutatja a <a class="xref" href="02-tudasbazisok.html#kovetkezteto-ciklus">2. fejezet ciklusa</a>.</p>
+<ol class="u-flow" id="elore-ciklus" aria-label="Az előreláncolás négylépéses ciklusa">
+<li><strong>1 · MINTAILLESZTÉS</strong>Kikeresi azokat a szabályokat, amelyek feltételrésze a ténybázis tényeivel teljesül.</li>
+<li><strong>2 · KONFLIKTUSFELOLDÁS</strong>Ezek alkotják a konfliktushalmazt. Ebből egyetlen szabályt választ, például a legkisebb sorszámút, amely még nem sült el.</li>
+<li><strong>3 · SZABÁLYALKALMAZÁS</strong>Végrehajtja a szabály következményrészét: az új tény bekerül a ténybázisba.</li>
+<li><strong>4 · CÉLTESZT</strong>Ha a cél létrejött, vagy nincs több alkalmazható szabály, megáll. Különben vissza az 1. lépéshez.</li>
+</ol>
+<p>Egy rövid példa teszi teljessé a választ. A legjobb példa éppen a dolgozat <a class="xref" href="#futes">4. feladata</a>: a tények (mozgás, sötét, valaki bent van) alapján először a világítás kapcsol be, ebből a szoba aktív lesz, ebből pedig bekapcsol a fűtés. A rendszer a tényektől halad a következtetés felé. Ezért hívják az előreláncolást <a class="xref" href="02-tudasbazisok.html#elore-hatra">adatvezérelt következtetésnek</a>, a hátraláncolást pedig célvezéreltnek.</p>
+<p class="u-key">Pontot ér: a négy elem a helyén, a nyilak iránya, a négy lépés neve és tartalma, a megállás feltétele és egy kis példa.</p>
+<p>További láncolási feladatok: <a class="xref" href="11-zh-gyakorlo.html#gyak-lancolas-uj">11. fejezet, gyakorlás</a>.</p>
+</section>
+
+<!-- 04 · NEURON -->
+<section id="neuron" class="chapter-section"><span class="section-index">04 / 3. FELADAT · 5 PONT</span>
+<h2>A mesterséges neuron: súlyoz, összead, dönt.</h2>
+<figure class="u-quote"><blockquote><p>„Ismertesse a mesterséges neuront (ábrával is szemléltesse)!”</p></blockquote><figcaption>Zh (2026. 12. 05.), 3. feladat, 2. oldal, 5 pont. Azonos a minta-zh 3. feladatával.</figcaption></figure>
+<p>Öt pontért egy rövid, de pontos válasz kell: egy ábra, egy képlet és néhány mondat. A részletes magyarázat a <a class="xref" href="06-neuralis-halozatok.html#neuron">6. fejezetben</a> található.</p>
+<figure class="u-plot u-plot-wide" id="neuron-abra"><svg class="u-neuron-svg" viewBox="0 0 560 210" role="img" aria-labelledby="neuron-abra-t"><title id="neuron-abra-t">A mesterséges neuron: az x₁ … xₙ bemenetek w₁ … wₙ súllyal, valamint az 1 értékű bemenet w₀ torzítással egy összegzőbe futnak; az összeg az aktivációs potenciál, a; ebből az f aktivációs függvény adja az y kimenetet.</title>
+<defs><marker id="neuron-nyil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="u-arrowhead"/></marker></defs>
+<path class="u-n-line" d="M48 48L218 92" marker-end="url(#neuron-nyil)"/><path class="u-n-line" d="M48 108L214 108" marker-end="url(#neuron-nyil)"/><path class="u-n-line" d="M48 178L218 124" marker-end="url(#neuron-nyil)"/><path class="u-n-line" d="M250 26L250 70" marker-end="url(#neuron-nyil)"/>
+<text x="20" y="53">x₁</text><text x="20" y="113">x₂</text><text x="26" y="148">⋮</text><text x="20" y="183">xₙ</text><text x="236" y="20">1</text>
+<text class="u-n-w" x="118" y="58">w₁</text><text class="u-n-w" x="118" y="102">w₂</text><text class="u-n-w" x="118" y="168">wₙ</text><text class="u-n-w" x="258" y="50">w₀ (torzítás)</text>
+<circle class="u-n-body" cx="250" cy="108" r="34"/><text x="250" y="116" text-anchor="middle" style="font-size:24px">Σ</text>
+<text x="250" y="166" text-anchor="middle">a = w₁x₁ + … + wₙxₙ + w₀</text>
+<path class="u-n-line" d="M284 108L350 108" marker-end="url(#neuron-nyil)"/>
+<rect class="u-n-body" x="352" y="84" width="84" height="48" rx="8"/><text x="394" y="114" text-anchor="middle">f(a)</text>
+<text x="394" y="152" text-anchor="middle">aktivációs függvény</text>
+<path class="u-n-line" d="M436 108L520 108" marker-end="url(#neuron-nyil)"/><text x="530" y="113">y</text>
+</svg><figcaption>A mesterséges neuron. A bemenetek súlyozott összege és a torzítás adja az aktivációs potenciált (a). Az aktivációs függvény (f) ebből számolja a kimenetet: y = f(a).</figcaption></figure>
+<p><strong>Mintaválasz.</strong> A mesterséges neuron a biológiai idegsejt egyszerűsített matematikai modellje. Bemenetei az x₁, …, xₙ számok; ezek a dendriteknek felelnek meg. Minden bemenethez egy w<sub>i</sub> súly tartozik. A súly azt fejezi ki, mennyire erős és milyen irányú az adott kapcsolat: a pozitív súly serkent, a negatív gátol. A neuron először összegzi a súlyozott bemeneteket, és hozzáadja a w₀ torzítást. Ez az <strong>aktivációs potenciál</strong>: a = Σ w<sub>i</sub>x<sub>i</sub> + w₀. Ezután az <strong>aktivációs függvény</strong> ebből kiszámolja a kimenetet: y = f(a). Gyakori <a class="xref" href="06-neuralis-halozatok.html#aktivacio">aktivációs függvény</a> a küszöbfüggvény (0 vagy 1), a szigmoid (0 és 1 közötti, folytonos), a ReLU (max(0, a)) és a lineáris (α · a). A kimenet a következő réteg neuronjainak bemenete lesz. A tanulás a súlyok változtatását jelenti.</p>
+<p class="u-key">Az ábrán öt dolognak kell látszania: a bemenetek, a súlyok, az összegző, az aktivációs függvény és a kimenet. A torzítás és a képlet a teljes pontért jár. Ugyanez a neuron dolgozik a 9. és a 10. feladat hálójának minden csomópontjában.</p>
+</section>
+
+<!-- 05 · FŰTÉS -->
+<section id="futes" class="chapter-section"><span class="section-index">05 / 4. FELADAT · 10 PONT · ÚJ</span>
+<h2>Bekapcsol-e a fűtés? Előreláncolás lépésenként.</h2>
+<figure class="u-quote"><blockquote><p>„A lenti információk alapján döntse el, hogy bekapcsol-e a fűtés! Válaszát előreláncoló következtetéssel indokolja, és mutassa be, milyen lépéseken keresztül jut el a végső következtetéshez! Egy intelligens épület vezérlőrendszere az alábbi szabályok alapján működik: 1. Ha mozgást érzékel a szobában, és sötét van, akkor bekapcsolja a világítást. 2. Ha a világítás be van kapcsolva, akkor a rendszer aktívnak tekinti a szobát. 3. Ha a szoba aktív, és valaki tartózkodik benne, akkor a rendszer bekapcsolja a fűtést. 4. Ha nyitva van az ablak, akkor a rendszer kikapcsolja a fűtést. A rendszer jelenleg a következő tényeket ismeri: mozgást érzékel a szobában, sötét van, valaki tartózkodik a szobában, az ablak nincs nyitva.”</p></blockquote><figcaption>Zh (2026. 12. 05.), 4. feladat, 3. oldal. A részpontok: (a) 1, (b) 5, (c) 2, (d) 1, (e) 1, összesen 10 pont.</figcaption></figure>
+<p>Ez a 2. feladat elméletének gyakorlati párja. Ugyanazt a négylépéses ciklust kell végrehajtani, de most konkrét szabályokkal, és minden kör után fel kell írni a ténybázist. Először rövid neveket adunk a tényeknek, hogy a levezetés áttekinthető legyen.</p>
+<div class="u-table-wrap"><table class="u-table" id="futes-jelek"><caption>Rövid nevek a 4. feladat tényeihez. A szabályok ezekkel írva.</caption>
+<thead><tr><th>Jel</th><th>Jelentés</th><th>Szabály a jelekkel</th></tr></thead><tbody>
+<tr><td>mozgás</td><td>mozgást érzékel a szobában</td><td>R1: HA mozgás ÉS sötét AKKOR világítás</td></tr>
+<tr><td>sötét</td><td>sötét van</td><td>R2: HA világítás AKKOR aktív</td></tr>
+<tr><td>bent</td><td>valaki tartózkodik a szobában</td><td>R3: HA aktív ÉS bent AKKOR fűtés be</td></tr>
+<tr><td>ablak zárva</td><td>az ablak nincs nyitva</td><td>R4: HA ablak nyitva AKKOR fűtés ki</td></tr>
+</tbody></table></div>
+<p><strong>(a) Kezdeti ténybázis.</strong> A feladat négy tényt ad meg; ezek alkotják a T₀-t:</p>
+<p class="u-formula">T₀ = {mozgás, sötét, bent, ablak zárva}</p>
+<p>Az „ablak zárva” is tény: azt tudjuk, hogy az ablak <em>nincs</em> nyitva. Ez fontos lesz az R4-nél.</p>
+<p><strong>(b) A levezetés.</strong> Minden körben megnézzük, melyik szabály feltétele teljesül a ténybázisban (mintaillesztés). Ezek alkotják a konfliktushalmazt. Ebből a legkisebb sorszámú, még el nem sült szabály sül el, és a következménye új tényként bekerül a ténybázisba. Egy szabály csak egyszer sül el; különben ugyanaz a szabály a végtelenségig ismétlődne.</p>
+<div class="u-table-wrap"><table class="u-table u-table-trace" id="futes-levezetes"><caption>Az előreláncolás menete. A konfliktushalmaz azokat a szabályokat tartalmazza, amelyek feltétele teljesül, és még nem sültek el.</caption>
+<thead><tr><th>Kör</th><th>Illeszkedő szabályok</th><th>Elsül</th><th>Új tény</th><th>Ténybázis utána</th></tr></thead><tbody>
+<tr><td>1.</td><td>R1 (mozgás ✓, sötét ✓)</td><td>R1</td><td>világítás</td><td>T₁ = T₀ ∪ {világítás}</td></tr>
+<tr><td>2.</td><td>R2 (világítás ✓)</td><td>R2</td><td>aktív</td><td>T₂ = T₁ ∪ {aktív}</td></tr>
+<tr><td>3.</td><td>R3 (aktív ✓, bent ✓)</td><td>R3</td><td>fűtés be</td><td>T₃ = T₂ ∪ {fűtés be}</td></tr>
+<tr><td>4.</td><td>nincs (R1–R3 már elsült, R4 feltétele hamis)</td><td>–</td><td>–</td><td>T₃, a folyamat megáll</td></tr>
+</tbody></table></div>
+<p>Érdemes megnézni, miért nem sül el az R4 egyik körben sem. A feltétele az „ablak nyitva”, de a ténybázisban az „ablak zárva” van. A feltétel tehát nem teljesül, a szabály soha nem kerül a konfliktushalmazba. Ha az ablak nyitva lenne, az R3 és az R4 ellentmondó következményt adna (fűtés be, illetve ki). Ilyenkor a konfliktusfeloldási stratégián múlna, mi történik. Ebben a feladatban ez a helyzet nem áll elő.</p>
+<ol class="u-flow" id="futes-lanc" aria-label="A következtetési lánc">
+<li><strong>TÉNYEK</strong>mozgás, sötét, bent, ablak zárva</li>
+<li><strong>R1 · 1. LÉPÉS</strong>világítás</li>
+<li><strong>R2 · 2. LÉPÉS</strong>aktív</li>
+<li><strong>R3 · 3. LÉPÉS</strong>fűtés be</li>
+</ol>
+<p><strong>(c) Melyik szabály hányadik lépésben?</strong> R₁ = 1., R₂ = 2., R₃ = 3. lépés, R₄ = egyik lépésben sem (nem sül el, mert az ablak nincs nyitva). Az R₄-hez tehát „–” vagy „nem használjuk” kerül, nem egy szám.</p>
+<p><strong>(d) Végső ténybázis.</strong></p>
+<p class="u-formula">T<sub>utolsó</sub> = T₃ = {mozgás, sötét, bent, ablak zárva, világítás, aktív, fűtés be}</p>
+<p><strong>(e) Végső következtetés.</strong> A fűtés <strong>bekapcsol</strong>. Indoklás egy mondatban: mozgás és sötétség miatt bekapcsol a világítás (R1), emiatt a szoba aktív (R2), és mivel valaki bent van, a rendszer bekapcsolja a fűtést (R3); az R4 nem kapcsolja ki, mert az ablak nincs nyitva.</p>
+<p class="u-simple"><strong>Egyszerűen mondva</strong>Az előreláncolás olyan, mint a dominó: a tények eldöntik az első szabályt, annak eredménye a másodikat, és így tovább. Minden körben írd fel, melyik szabály sült el, és mi lett a ténybázis. A legtöbb pont (5) a levezetésre jár, nem a végeredményre.</p>
+<p>A fűtés kérdésére hátraláncolással is lehet felelni. Ott a „fűtés be” célból indulnánk: az R3 adja, részcélok az „aktív” és a „bent”; a „bent” tény, az „aktív”-at az R2 adja a „világítás”-ból, azt pedig az R1 a két ismert tényből. A feladat azonban kifejezetten előreláncolást kér, ezért a fenti, tényekből induló levezetés jár pontért. A két irány összevetése: <a class="xref" href="02-tudasbazisok.html#elore-hatra">2. fejezet</a>. További gyakorlás: <a class="xref" href="11-zh-gyakorlo.html#gyak-lancolas-uj">11. fejezet, láncolás új szabályokkal</a>.</p>
+</section>
+
+<!-- 06 · PROPOZÍCIÓS -->
+<section id="propozicios" class="chapter-section"><span class="section-index">06 / 5. FELADAT · 8 PONT</span>
+<h2>Propozíciós rezolúció: a biztonsági mentés.</h2>
+<figure class="u-quote"><blockquote><p>„Adott az alábbi ismert tények, illetve az azok alapján bizonyítandó állítás. Ezeket szeretnénk formulázni propozíciós logika segítségével, valamint bizonyítani rezolúcióval. 1. Ha a biztonsági mentés sikeresen megtörténik, akkor a helyi archívum vagy a távoli archívum frissül. 2. Ha a helyi archívum frissül, akkor elkészülnek a helyi naplók és küld értesítést a hatóságok felé. 3. Ha a távoli archívum frissül, akkor elkészülnek a távoli naplók és küld értesítést a hatóságok felé. 4. Ha a biztonsági mentés sikeresen megtörténik, akkor küld értesítést a hatóságok felé.”</p></blockquote><figcaption>Zh (2026. 12. 05.), 5. feladat, 4–5. oldal, 8 pont. A vonal alatti 4. mondat a bizonyítandó állítás (tétel).</figcaption></figure>
+<p>A feladatlap öt részt kér: (a) megfeleltetések, (b) a formalizált állítások és KNF-alakjuk, (c) a tétel KNF-ben, (d) rezolúció, (e) szöveges válasz. A mondatok újak, de a szerkezet pontosan a minta-zh mérőeszközös feladatáé: egy „vagy”-os elágazás, két ág, amely ugyanahhoz a következményhez vezet. A menetet a <a class="xref" href="04-formalis-logika.html#zh-menet">4. fejezet</a> részletezi.</p>
+<p><strong>(a) Megfeleltetések.</strong> Minden egyszerű, tovább nem bontható állítás kap egy betűt. Az „és”, a „vagy” és a „ha … akkor” nem kap betűt: ezek a műveleti jelek.</p>
+<div class="u-table-wrap"><table class="u-table" id="mentes-betuk"><caption>Ítéletváltozók az 5. feladathoz.</caption>
+<thead><tr><th>Betű</th><th>Állítás</th></tr></thead><tbody>
+<tr><td>m</td><td>a biztonsági mentés sikeresen megtörténik</td></tr>
+<tr><td>h</td><td>a helyi archívum frissül</td></tr>
+<tr><td>t</td><td>a távoli archívum frissül</td></tr>
+<tr><td>n</td><td>elkészülnek a helyi naplók</td></tr>
+<tr><td>d</td><td>elkészülnek a távoli naplók</td></tr>
+<tr><td>e</td><td>küld értesítést a hatóságok felé</td></tr>
+</tbody></table></div>
+<p><strong>(b) A formalizált állítások és KNF-alakjuk.</strong> A <a class="xref" href="04-formalis-logika.html#knf-lepesek">KNF-re hozás</a> három lépése: az implikációt kiírjuk (A → B helyett ¬A ∨ B), a tagadást a betűk elé visszük, végül a VAGY-ot szétosztjuk az ÉS fölött: A ∨ (B ∧ C) = (A ∨ B) ∧ (A ∨ C).</p>
+<ol class="u-ladder" id="mentes-knf">
+<li><span class="u-clause">m → (h ∨ t)</span> = <span class="u-clause">¬m ∨ h ∨ t</span><small>Egyetlen klóz: a VAGY-ok egy klózban maradnak.</small></li>
+<li><span class="u-clause">h → (n ∧ e)</span> = ¬h ∨ (n ∧ e) = <span class="u-clause">(¬h ∨ n) ∧ (¬h ∨ e)</span><small>Szétosztás: két klóz lesz belőle.</small></li>
+<li><span class="u-clause">t → (d ∧ e)</span> = ¬t ∨ (d ∧ e) = <span class="u-clause">(¬t ∨ d) ∧ (¬t ∨ e)</span><small>Ugyanígy két klóz.</small></li>
+<li><span class="u-clause">m → e</span> = <span class="u-clause">¬m ∨ e</span><small>Ez a tétel. A rezolúcióhoz a tagadására lesz szükség.</small></li>
+</ol>
+<p><strong>(c) A tétel KNF-ben.</strong> A rezolúció ellentmondásra vezetéssel bizonyít. A tételt tagadjuk, a premisszák mellé tesszük, és megmutatjuk, hogy ebből ellentmondás (az üres klóz, NIL) következik. A tagadást De Morgannal hozzuk KNF-re:</p>
+<p class="u-formula">¬(m → e) = ¬(¬m ∨ e) = ¬¬m ∧ ¬e = <strong>m ∧ ¬e</strong></p>
+<p>Ez <strong>két külön klóz</strong>: <span class="u-clause">m</span> és <span class="u-clause">¬e</span>. A tipikus hiba, hogy valaki ¬m ∨ ¬e-t ír; az nem a tagadás, hanem egy egészen más állítás. Ha a feladatlap „tétel KNF-ben” sorát a tagadás nélküli alakra érted, írd oda mindkettőt: a tétel ¬m ∨ e, a tagadása m ∧ ¬e.</p>
+<p>A rezolúcióhoz használt klózok tehát:</p>
+<p class="u-formula"><code>¬m ∨ h ∨ t,  ¬h ∨ n,  ¬h ∨ e,  ¬t ∨ d,  ¬t ∨ e,  m,  ¬e</code></p>
+<p><strong>(d) Rezolúció.</strong> Egy lépésben két klózt veszünk, amelyekben ugyanaz a betű egyszer ponált, egyszer tagadott alakban szerepel. A két klózt összevonjuk, a betűpár kiesik. Érdemes a tételből jövő egyliterálos klózokkal kezdeni; így minden lépés rövidebb klózt ad.</p>
+<ol class="u-ladder" id="mentes-rezolucio">
+<li><span class="u-clause">¬m ∨ h ∨ t</span> + <span class="u-clause">m</span> ⇒ <span class="u-clause">h ∨ t</span><small>Az m kiesik: a mentés megtörtént, tehát valamelyik archívum frissül.</small></li>
+<li><span class="u-clause">h ∨ t</span> + <span class="u-clause">¬h ∨ e</span> ⇒ <span class="u-clause">t ∨ e</span><small>Ha a helyi frissül, értesít; maradt: vagy a távoli frissül, vagy értesít.</small></li>
+<li><span class="u-clause">t ∨ e</span> + <span class="u-clause">¬t ∨ e</span> ⇒ <span class="u-clause">e</span><small>e ∨ e egyetlen e: mindkét ágon van értesítés.</small></li>
+<li><span class="u-clause">e</span> + <span class="u-clause">¬e</span> ⇒ <span class="u-clause u-nil">NIL</span><small>Ellentmondás: a tagadott tétel nem lehet igaz a premisszák mellett.</small></li>
+</ol>
+<p><strong>(e) Szöveges válasz.</strong> Az üres klóz levezethető, tehát a tétel a premisszákból következik: <strong>ha a biztonsági mentés sikeresen megtörténik, akkor a rendszer értesítést küld a hatóságok felé.</strong> Akár a helyi, akár a távoli archívum frissül, mindkét esetben megy értesítés. A naplókról szóló klózokra (¬h ∨ n, ¬t ∨ d) nem volt szükség; a rezolúciónak nem kell minden klózt felhasználnia.</p>
+<p class="u-key">Két tipikus hiba: a tagadott tétel egyetlen klózba írva (¬m ∨ ¬e), és a 2–3. állítás szétosztás nélkül, egy klózként (¬h ∨ n ∧ e). A KNF-ben a klózokat ÉS köti össze, egy klózon belül csak VAGY állhat.</p>
+<p>Három további rezolúciós feladat (köztük egy, amelyben a tétel nem következik): <a class="xref" href="11-zh-gyakorlo.html#gyak-prop-uj">11. fejezet, gyakorlás</a>.</p>
+</section>
+
+<!-- 07 · PREDIKÁTUM -->
+<section id="predikatum" class="chapter-section"><span class="section-index">07 / 6. FELADAT · 8 PONT · ÚJ</span>
+<h2>Predikátumlogika: Arnold tájékozott.</h2>
+<figure class="u-quote"><blockquote><p>„Adott az alábbi ismert tények, illetve az azok alapján bizonyítandó állítás. Ezeket szeretnénk formulázni predikátumlogika segítségével, valamint bizonyítani rezolúcióval. Az értelmezési tartomány az emberek. 1. Ha valaki figyelmes, akkor jegyzetel. 2. Ha valaki jegyzetel, akkor tájékozott és pontos lesz. 3. Arnold figyelmes. 4. Arnold tájékozott.”</p></blockquote><figcaption>Zh (2026. 12. 05.), 6. feladat, 5–6. oldal, 8 pont. A vonal alatti 4. mondat a bizonyítandó állítás.</figcaption></figure>
+<p>A menet ugyanaz az öt lépés, mint a propozíciós feladatnál. A különbség, hogy most tulajdonságokat (predikátumokat) írunk fel, amelyek egy változóra vagy egy konstansra vonatkoznak. A „valaki” itt általános állítást jelöl: <em>bárki</em>, aki figyelmes, jegyzetel. Ezért ∀ kvantor jár hozzá. Az értelmezési tartomány az emberek, így nem kell külön „Ember(x)” predikátum.</p>
+<p><strong>(a) Az alkalmazott predikátumok és konstansok.</strong></p>
+<div class="u-table-wrap"><table class="u-table" id="arnold-predikatumok"><caption>Predikátumok és konstans a 6. feladathoz.</caption>
+<thead><tr><th>Jel</th><th>Jelentés</th></tr></thead><tbody>
+<tr><td>Figyelmes(x)</td><td>x figyelmes</td></tr>
+<tr><td>Jegyzetel(x)</td><td>x jegyzetel</td></tr>
+<tr><td>Tájékozott(x)</td><td>x tájékozott</td></tr>
+<tr><td>Pontos(x)</td><td>x pontos</td></tr>
+<tr><td>Arnold</td><td>konstans: egy konkrét ember</td></tr>
+</tbody></table></div>
+<p><strong>(b) A formalizált állítások és KNF-alakjuk.</strong> A ∀ kvantort a KNF-ben elhagyjuk: a klózban maradó változó automatikusan „minden x-re” értendő. Minden klóz saját változót kap, hogy a helyettesítések ne keveredjenek.</p>
+<ol class="u-ladder" id="arnold-knf">
+<li><span class="u-clause">(∀x)(Figyelmes(x) → Jegyzetel(x))</span> = <span class="u-clause">¬Figyelmes(x) ∨ Jegyzetel(x)</span></li>
+<li><span class="u-clause">(∀y)(Jegyzetel(y) → (Tájékozott(y) ∧ Pontos(y)))</span> = <span class="u-clause">(¬Jegyzetel(y) ∨ Tájékozott(y)) ∧ (¬Jegyzetel(z) ∨ Pontos(z))</span><small>Szétosztás után két klóz; a másodikban átneveztük a változót z-re.</small></li>
+<li><span class="u-clause">Figyelmes(Arnold)</span><small>Egy tény egy konstansról: már KNF.</small></li>
+<li><span class="u-clause">Tájékozott(Arnold)</span><small>A tétel.</small></li>
+</ol>
+<p><strong>(c) A tétel KNF-ben.</strong> A tételt itt is tagadjuk. Mivel konstansról szól, a tagadása egyszerű, és nincs benne kvantor, így Skolem-konstansra sincs szükség:</p>
+<p class="u-formula">¬Tájékozott(Arnold)</p>
+<p>A klózok: <code>¬Figyelmes(x) ∨ Jegyzetel(x),  ¬Jegyzetel(y) ∨ Tájékozott(y),  ¬Jegyzetel(z) ∨ Pontos(z),  Figyelmes(Arnold),  ¬Tájékozott(Arnold)</code>.</p>
+<p><strong>(d) Rezolúció.</strong> Két literál akkor ejthető ki, ha ugyanaz a predikátum, ellentett előjellel, és a paramétereik <strong>egyesíthetők</strong>: egy változó helyére konstanst írva azonossá tehetők. A helyettesítést minden lépésnél le kell írni.</p>
+<ol class="u-ladder" id="arnold-rezolucio">
+<li><span class="u-clause">¬Tájékozott(Arnold)</span> + <span class="u-clause">¬Jegyzetel(y) ∨ Tájékozott(y)</span> ⇒ <span class="u-clause">¬Jegyzetel(Arnold)</span><small>y ← Arnold. Ha Arnold nem tájékozott, akkor nem is jegyzetel.</small></li>
+<li><span class="u-clause">¬Jegyzetel(Arnold)</span> + <span class="u-clause">¬Figyelmes(x) ∨ Jegyzetel(x)</span> ⇒ <span class="u-clause">¬Figyelmes(Arnold)</span><small>x ← Arnold. Ha nem jegyzetel, akkor nem is figyelmes.</small></li>
+<li><span class="u-clause">¬Figyelmes(Arnold)</span> + <span class="u-clause">Figyelmes(Arnold)</span> ⇒ <span class="u-clause u-nil">NIL</span><small>Ellentmondás a 3. ténnyel.</small></li>
+</ol>
+<p><strong>(e) Szöveges válasz.</strong> Levezettük az üres klózt, tehát az állítás következik a premisszákból: <strong>Arnold tájékozott.</strong> Mivel Arnold figyelmes, jegyzetel, és aki jegyzetel, az tájékozott. A „pontos” klózra nem volt szükség.</p>
+<p class="u-simple"><strong>Egyszerűen mondva</strong>Ez egy két lépéses „ha … akkor” lánc: figyelmes → jegyzetel → tájékozott. A rezolúció ugyanezt visszafelé járja be a tagadott állításból: nem tájékozott → nem jegyzetel → nem figyelmes, ami ütközik a ténnyel.</p>
+<aside class="u-add" id="add-arnold-sorrend"><h3>Kiegészítés · Más sorrend is jó</h3><p>A rezolúció lépéseinek sorrendje szabad. Kezdhetsz a tényekből is: Figyelmes(Arnold) + ¬Figyelmes(x) ∨ Jegyzetel(x) ⇒ Jegyzetel(Arnold) (x ← Arnold), majd ebből és a ¬Jegyzetel(y) ∨ Tájékozott(y) klózból Tájékozott(Arnold), végül ez a tagadott tétellel NIL. Mindkét út három lépés. A tagadott tételből induló sorrend előnye, hogy minden lépés a bizonyítandó felé visz, ezért nem kell felesleges klózokat előállítani.</p></aside>
+<p>Hosszabb, Skolem-konstanst igénylő predikátumlogikai feladatok: <a class="xref" href="11-zh-gyakorlo.html#gyak-pred-uj">11. fejezet, gyakorlás</a>.</p>
+</section>
+
+<!-- 08 · KERESÉS -->
+<section id="kereses" class="chapter-section"><span class="section-index">08 / 7. FELADAT · 15 PONT</span>
+<h2>Mélységi keresés és A* ugyanazon a gráfon.</h2>
+<figure class="u-quote"><blockquote><p>„Adott az alábbi gráf súlyozott, irányított gráf. Célunk eljutni az S állapottól a g állapotig eljutni. (A és H csomópontok közötti utat keressük.) (a) A mélységben először keresés algoritmus által készített keresési fát rajzolja fel, és válaszoljon a kérdésekre. Konfliktus esetén az ABC szerinti sorrendet vegyünk a csomópontokat, ismételt csomópont esetén indexeljük őket. i. A keresési fa: ii. A talált útvonal: iii. Mi(k) maradt(ak) a frontban? (b) Az A* algoritmus által készített keresési fát rajzolja fel, és válaszoljon a kérdésekre. Konfliktus esetén az ABC szerinti sorrendet vegyünk.”</p></blockquote><figcaption>Zh (2026. 12. 05.), 7. feladat, 7–9. oldal; (a) 7 pont, (b) 8 pont. A szöveg és a gráf azonos a minta-zh 8. feladatával.</figcaption></figure>
+<figure class="u-plot u-graph" id="z26-graf"><div class="u-scroll"><svg viewBox="-16 -16 632 402" role="img" class="u-graph-svg" style="min-width:420px" aria-labelledby="z26-g-t"><title id="z26-g-t">A 2026-os zh 7. feladatának gráfja: S-ből G-be, 13 csomópont, 19 irányított, súlyozott él, a csomópontokban a becslés</title><defs><marker id="z26-g-nyil" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="u-arrowhead"/></marker></defs><path class="u-gedge" d="M99.5 172.1L187.6 132.7" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="147.3" y="164.6" text-anchor="middle">2</text><path class="u-gedge" d="M91.5 163.8L129.6 87.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="118.6" y="133.4" text-anchor="middle">1</text><path class="u-gedge" d="M78.2 163.0L36.5 47.9" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="65.8" y="106.4" text-anchor="middle">23</text><path class="u-gedge" d="M122.1 64.1L47.8 36.6" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="88.1" y="45.9" text-anchor="middle">20</text><path class="u-gedge" d="M47.0 30.0L281.0 30.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="164.0" y="43.0" text-anchor="middle">4</text><path class="u-gedge" d="M217.0 113.0L286.6 43.4" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="258.2" y="88.6" text-anchor="middle">1</text><path class="u-gedge" d="M222.0 125.0L281.0 125.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="251.5" y="138.0" text-anchor="middle">2</text><path class="u-gedge" d="M317.0 30.0L551.0 30.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="434.0" y="43.0" text-anchor="middle">15</text><path class="u-gedge" d="M316.0 119.4L552.1 36.3" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="437.0" y="90.3" text-anchor="middle">4</text><path class="u-gedge" d="M300.0 142.0L300.0 322.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="291.0" y="236.0" text-anchor="middle">5</text><path class="u-gedge" d="M556.1 39.8L450.5 114.1" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="498.1" y="73.6" text-anchor="middle">2</text><path class="u-gedge" d="M570.0 47.0L570.0 214.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="561.0" y="134.5" text-anchor="middle">15</text><path class="u-gedge" d="M435.0 142.0L435.0 214.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="426.0" y="182.0" text-anchor="middle">4</text><path class="u-gedge" d="M448.3 135.6L555.2 221.1" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="496.1" y="189.4" text-anchor="middle">10</text><path class="u-gedge" d="M435.0 250.0L435.0 322.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="426.0" y="290.0" text-anchor="middle">4</text><path class="u-gedge" d="M317.0 341.0L416.0 341.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="366.5" y="354.0" text-anchor="middle">3</text><path class="u-gedge" d="M448.3 330.4L555.2 244.9" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="507.3" y="298.7" text-anchor="middle">6</text><path class="u-gedge" d="M452.0 341.0L551.0 341.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="501.5" y="354.0" text-anchor="middle">3</text><path class="u-gedge" d="M570.0 324.0L570.0 252.0" marker-end="url(#z26-g-nyil)"/><text class="u-gcost" x="579.0" y="292.0" text-anchor="middle">2</text><g class="u-gnode u-gnode-in"><circle cx="30" cy="30" r="17"/><text x="30" y="31" text-anchor="middle">Y</text><text x="30" y="43" text-anchor="middle" class="u-gh">15</text></g><g class="u-gnode u-gnode-in"><circle cx="300" cy="30" r="17"/><text x="300" y="31" text-anchor="middle">B</text><text x="300" y="43" text-anchor="middle" class="u-gh">8</text></g><g class="u-gnode u-gnode-in"><circle cx="570" cy="30" r="17"/><text x="570" y="31" text-anchor="middle">C</text><text x="570" y="43" text-anchor="middle" class="u-gh">11</text></g><g class="u-gnode u-gnode-in"><circle cx="138" cy="70" r="17"/><text x="138" y="71" text-anchor="middle">X</text><text x="138" y="83" text-anchor="middle" class="u-gh">16</text></g><g class="u-gnode u-gnode-in"><circle cx="205" cy="125" r="17"/><text x="205" y="126" text-anchor="middle">A</text><text x="205" y="138" text-anchor="middle" class="u-gh">8</text></g><g class="u-gnode u-gnode-in"><circle cx="300" cy="125" r="17"/><text x="300" y="126" text-anchor="middle">D</text><text x="300" y="138" text-anchor="middle" class="u-gh">7</text></g><g class="u-gnode u-gnode-in"><circle cx="435" cy="125" r="17"/><text x="435" y="126" text-anchor="middle">E</text><text x="435" y="138" text-anchor="middle" class="u-gh">8</text></g><g class="u-gnode u-g-start u-gnode-in"><circle cx="84" cy="179" r="17"/><text x="84" y="180" text-anchor="middle">S</text><text x="84" y="192" text-anchor="middle" class="u-gh">0</text></g><g class="u-gnode u-gnode-in"><circle cx="435" cy="233" r="17"/><text x="435" y="234" text-anchor="middle">F</text><text x="435" y="246" text-anchor="middle" class="u-gh">5</text></g><g class="u-gnode u-g-goal u-gnode-in"><circle cx="570" cy="233" r="17"/><text x="570" y="234" text-anchor="middle">G</text><text x="570" y="246" text-anchor="middle" class="u-gh">0</text></g><g class="u-gnode u-gnode-in"><circle cx="300" cy="341" r="17"/><text x="300" y="342" text-anchor="middle">K</text><text x="300" y="354" text-anchor="middle" class="u-gh">5</text></g><g class="u-gnode u-gnode-in"><circle cx="435" cy="341" r="17"/><text x="435" y="342" text-anchor="middle">V</text><text x="435" y="354" text-anchor="middle" class="u-gh">4</text></g><g class="u-gnode u-gnode-in"><circle cx="570" cy="341" r="17"/><text x="570" y="342" text-anchor="middle">W</text><text x="570" y="354" text-anchor="middle" class="u-gh">4</text></g></svg></div><figcaption>A 7. feladat gráfja. A csomópontban a név alatt a becslés, h(n). Élek: S→A 2, S→X 1, S→Y 23, X→Y 20, Y→B 4, A→B 1, A→D 2, B→C 15, D→C 4, D→K 5, C→E 2, C→G 15, E→F 4, E→G 10, F→V 4, K→V 3, V→G 6, V→W 3, W→G 2.</figcaption></figure>
+<p>Mindkét részfeladat ugyanazt a hármat kéri: a keresőfát, a talált utat és a front tartalmát a megálláskor. A fát lépésenként építjük. Minden lépésben kiválasztunk egy csomópontot a frontból, belelépünk (kiterjesztjük), és a gyerekeit felvesszük a frontba. A két eljárás csak abban különbözik, <em>melyik</em> frontcsomópontot választja. A front vezetésére egy táblázat a legbiztosabb: soronként az, amibe beléptünk, és a front utána.</p>
+<p>Két dolgot a feladatlap nem rögzít, ezért a megoldás elején egy mondatban le kell írni. Az első: a célt <a class="xref" href="09-neminformalt-kereses.html#celteszt"><strong>belelépéskor</strong></a> ellenőrizzük, vagyis amikor kivesszük a frontból, nem amikor felvesszük. A második: ismétlődést csak az aktuális úton szűrünk. Egy csomópont tehát nem lehet a saját ősének gyereke, de több ágon is szerepelhet; ezek a példányok kapnak indexet (C₁, C₂). Más konvencióval más front jön ki; a változatokat a <a class="xref" href="09-neminformalt-kereses.html#zh-konvenciok">9.</a> és a <a class="xref" href="10-informalt-kereses.html#zh-konvenciok">10. fejezet</a> mutatja be.</p>
+<aside class="u-fix" id="fix-z26-graf"><h3>Kiigazítás · Két hiba a 7. feladatban, ugyanaz, mint a mintában</h3>
+<p><strong>A feladatlapon:</strong> „(A és H csomópontok közötti utat keressük.)”, illetve „Az A* algoritmus …” a csomópontokban álló becslésekkel, köztük h(W) = 4.</p>
+<p><strong>Pontosabban:</strong> a gráfban nincs H csomópont; a zárójeles megjegyzés elírás, az S → G utat keressük, ahogy a feladat első mondata mondja. A W-ből a célba egyetlen, 2 költségű él vezet, ezért a h(W) = 4 <strong>túlbecsül</strong>. Egy túlbecslő becslés nem elfogadható, így az eljárás szigorúan véve „A”, nem „A*”, és nem garantálja a legolcsóbb utat. A (b) rész 18 költségű útja valóban nem optimális: a legolcsóbb út S → A → D → K → V → W → G, költsége 17. A zh-n a mechanikus végrehajtás a feladat, ezért a 18-as út a várt válasz. Ha mellé írod, hogy h(W) túlbecsül, azzal azt is megmutatod, hogy érted, mikor garantált az optimum. Lásd: <a class="xref" href="10-informalt-kereses.html#fix-zh">10. fejezet, kiigazítás</a>.</p></aside>
+
+<h3 id="dfs26">(a) Mélységi keresés · 7 pont</h3>
+<p><strong>A szabály.</strong> A mélységi keresés a frontot veremként kezeli. Belelépünk a front első elemébe, a gyerekeit ABC-sorrendben a front <strong>elejére</strong> tesszük, és megint az első elembe lépünk. Így mindig a legutóbb felfedezett, legmélyebb ágon haladunk tovább. Az élköltségeket a választásnál nem nézzük, csak az út költségét írjuk fel a végén.</p>
+<p><strong>A menet szavakban.</strong> S gyerekei A, X, Y; ABC szerint A az első, belelépünk. A gyerekei B és D; a B-be lépünk. B-ből csak C-be lehet menni. C gyerekei E és G (G₁). Az ABC-sorrend szerint az E jön előbb, így a G₁ a frontban marad, pedig ez már cél: a célt csak belelépéskor ellenőrizzük. E gyerekei F és G (G₂); az F-be lépünk, onnan a V-be. A V gyerekei G (G₃) és W; a G₃ az első, belelépünk, és ez cél: megállunk.</p>
+<div class="u-table-wrap"><table class="u-table u-table-trace" id="z26-dfs-front"><caption>A mélységi keresés frontja lépésenként. Az új gyerekek ABC-sorrendben a front elejére kerülnek; mindig az első elembe lépünk. A célt belelépéskor ellenőrizzük.</caption><thead><tr><th>Lépés</th><th>Belépünk</th><th>A front utána (elöl a következő választás)</th><th>Mi történt?</th></tr></thead><tbody><tr><td>0.</td><td>–</td><td>S</td><td>A front a Start állapot.</td></tr><tr><td>1.</td><td>S</td><td>A, X, Y</td><td>Új: A, X, Y.</td></tr><tr><td>2.</td><td>A</td><td>B, D, X, Y</td><td>Új: B, D.</td></tr><tr><td>3.</td><td>B</td><td>C, D, X, Y</td><td>Új: C.</td></tr><tr><td>4.</td><td>C</td><td>E, G<sub>1</sub>, D, X, Y</td><td>Új: E, G<sub>1</sub>.</td></tr><tr><td>5.</td><td>E</td><td>F, G<sub>2</sub>, G<sub>1</sub>, D, X, Y</td><td>Új: F, G<sub>2</sub>.</td></tr><tr><td>6.</td><td>F</td><td>V, G<sub>2</sub>, G<sub>1</sub>, D, X, Y</td><td>Új: V.</td></tr><tr><td>7.</td><td>V</td><td>G<sub>3</sub>, W, G<sub>2</sub>, G<sub>1</sub>, D, X, Y</td><td>Új: G<sub>3</sub>, W.</td></tr><tr><td>8.</td><td>G<sub>3</sub></td><td>W, G<sub>2</sub>, G<sub>1</sub>, D, X, Y</td><td><strong>Cél, megállunk.</strong></td></tr></tbody></table></div>
+<figure class="u-plot u-tree" id="z26-dfs-fa"><div class="u-scroll"><svg viewBox="0 0 440 582" width="440" role="img" class="u-tree-svg" style="min-width:440px" aria-labelledby="z26-dfs-t-t"><title id="z26-dfs-t-t">A 7(a) feladat mélységi keresőfája ABC-sorrenddel, belelépéskori célteszttel</title><path class="u-tedge u-tedge-on" d="M311.875 22L223.75 79"/><path class="u-tedge" d="M311.875 22L340 79"/><path class="u-tedge" d="M311.875 22L400 79"/><path class="u-tedge u-tedge-on" d="M223.75 96L167.5 153"/><path class="u-tedge" d="M223.75 96L280 153"/><path class="u-tedge u-tedge-on" d="M167.5 170L167.5 227"/><path class="u-tedge u-tedge-on" d="M167.5 244L115 301"/><path class="u-tedge" d="M167.5 244L220 301"/><path class="u-tedge u-tedge-on" d="M115 318L70 375"/><path class="u-tedge" d="M115 318L160 375"/><path class="u-tedge u-tedge-on" d="M70 392L70 449"/><path class="u-tedge u-tedge-on" d="M70 466L40 523"/><path class="u-tedge" d="M70 466L100 523"/><g class="u-tnode u-tnode-vis"><circle cx="311.875" cy="14" r="7"/><text x="311.875" y="37" text-anchor="middle" class="u-tname">S</text><text x="311.875" y="52" text-anchor="middle" class="u-tmeta">#1 · 0</text></g><g class="u-tnode u-tnode-vis"><circle cx="223.75" cy="88" r="7"/><text x="223.75" y="111" text-anchor="middle" class="u-tname">A</text><text x="223.75" y="126" text-anchor="middle" class="u-tmeta">#2 · 2</text></g><g class="u-tnode u-tnode-front"><circle cx="340" cy="88" r="7"/><text x="340" y="111" text-anchor="middle" class="u-tname">X</text><text x="340" y="126" text-anchor="middle" class="u-tmeta">1</text></g><g class="u-tnode u-tnode-front"><circle cx="400" cy="88" r="7"/><text x="400" y="111" text-anchor="middle" class="u-tname">Y</text><text x="400" y="126" text-anchor="middle" class="u-tmeta">23</text></g><g class="u-tnode u-tnode-vis"><circle cx="167.5" cy="162" r="7"/><text x="167.5" y="185" text-anchor="middle" class="u-tname">B</text><text x="167.5" y="200" text-anchor="middle" class="u-tmeta">#3 · 3</text></g><g class="u-tnode u-tnode-front"><circle cx="280" cy="162" r="7"/><text x="280" y="185" text-anchor="middle" class="u-tname">D</text><text x="280" y="200" text-anchor="middle" class="u-tmeta">4</text></g><g class="u-tnode u-tnode-vis"><circle cx="167.5" cy="236" r="7"/><text x="167.5" y="259" text-anchor="middle" class="u-tname">C</text><text x="167.5" y="274" text-anchor="middle" class="u-tmeta">#4 · 18</text></g><g class="u-tnode u-tnode-vis"><circle cx="115" cy="310" r="7"/><text x="115" y="333" text-anchor="middle" class="u-tname">E</text><text x="115" y="348" text-anchor="middle" class="u-tmeta">#5 · 20</text></g><g class="u-tnode u-tnode-front"><circle cx="220" cy="310" r="7"/><text x="220" y="333" text-anchor="middle" class="u-tname">G<tspan class="u-tsub" dy="4">1</tspan></text><text x="220" y="348" text-anchor="middle" class="u-tmeta">33</text></g><g class="u-tnode u-tnode-vis"><circle cx="70" cy="384" r="7"/><text x="70" y="407" text-anchor="middle" class="u-tname">F</text><text x="70" y="422" text-anchor="middle" class="u-tmeta">#6 · 24</text></g><g class="u-tnode u-tnode-front"><circle cx="160" cy="384" r="7"/><text x="160" y="407" text-anchor="middle" class="u-tname">G<tspan class="u-tsub" dy="4">2</tspan></text><text x="160" y="422" text-anchor="middle" class="u-tmeta">30</text></g><g class="u-tnode u-tnode-vis"><circle cx="70" cy="458" r="7"/><text x="70" y="481" text-anchor="middle" class="u-tname">V</text><text x="70" y="496" text-anchor="middle" class="u-tmeta">#7 · 28</text></g><g class="u-tnode u-tnode-goal"><circle cx="40" cy="532" r="7"/><text x="40" y="555" text-anchor="middle" class="u-tname">G<tspan class="u-tsub" dy="4">3</tspan></text><text x="40" y="570" text-anchor="middle" class="u-tmeta">#8 · 34</text></g><g class="u-tnode u-tnode-front"><circle cx="100" cy="532" r="7"/><text x="100" y="555" text-anchor="middle" class="u-tname">W</text><text x="100" y="570" text-anchor="middle" class="u-tmeta">31</text></g></svg></div><figcaption>Mélységi keresőfa ABC-sorrenddel és belelépéskori célteszttel. A csomópont alatt a belelépés sorszáma (#) és az útköltség. A három G a feltárás sorrendjében kap indexet: G<sub>1</sub> a C, G<sub>2</sub> az E, G<sub>3</sub> a V gyereke. A kiemelt út S → A → B → C → E → F → V → G, költsége 34.</figcaption></figure>
+<p><strong>i. A keresési fa:</strong> a fenti ábra. A papíron elég a csomópontok neve, az indexek és a kiemelt út; a belelépési sorszám és az útköltség segít ellenőrizni.</p>
+<p><strong>ii. A talált útvonal:</strong> <strong>S → A → B → C → E → F → V → G, költsége 34</strong>. Ehhez 8 belelépés kellett.</p>
+<p><strong>iii. A frontban maradt:</strong> <strong>W, G<sub>2</sub>, G<sub>1</sub>, D, X, Y</strong>. A front elején a legutóbb felvett csomópontok állnak: a V másik gyereke (W), aztán az E-ből (G₂) és a C-ből (G₁) maradt cél, végül a korán félretett D, X és Y.</p>
+<p class="u-key">A mélységi keresés nem a legolcsóbb utat adja: a 34-es út majdnem kétszer olyan drága, mint a legolcsóbb (17). Cserébe kevés memóriát használ, mert mindig csak egy ágat visz.</p>
+
+<h3 id="astar26">(b) A* · 8 pont</h3>
+<p><strong>A szabály.</strong> Minden frontcsomóponthoz kiszámítjuk az f = g + h értéket. A g az S-től idáig vezető út költsége (az élek összege a fában), a h a csomópontba írt becslés. Mindig a <strong>legkisebb f</strong> értékű frontcsomópontba lépünk; egyenlő f esetén az ABC-sorrend dönt. A front tehát mindig f szerint rendezett lista.</p>
+<p><strong>A menet szavakban.</strong> Az S gyerekei: A (2 + 8 = 10), X (1 + 16 = 17), Y (23 + 15 = 38); az A-ba lépünk. Gyerekei B (3 + 8 = 11) és D (4 + 7 = 11): egyenlő f, az ABC szerint a B jön. A B gyereke C₁ (18 + 11 = 29), ez hátra kerül. Most a D következik (11); gyerekei C₂ (8 + 11 = 19) és K (9 + 5 = 14). A K-ba lépünk; a gyereke V (12 + 4 = 16). Belelépünk a V-be: gyerekei G (18 + 0 = 18) és W (15 + 4 = 19). A legkisebb f most az X-é (17), ezért előbb az X-be lépünk; a gyereke Y₂ (21 + 15 = 36). Ezután a G jön 18-cal, és ez cél: megállunk.</p>
+<div class="u-table-wrap"><table class="u-table u-table-trace" id="z26-astar-front"><caption>Az A* frontja lépésenként, f szerint rendezve; egyenlő f esetén az ABC dönt (a 2. lépésben B a D előtt, a végén C<sub>2</sub> a W előtt). A cél kiválasztásakor állunk meg.</caption><thead><tr><th>Lépés</th><th>Belépünk</th><th>A front utána (g+h=f), rendezve</th><th>Mi történt?</th></tr></thead><tbody><tr><td>0.</td><td>–</td><td>S (0+0=0)</td><td>A front a Start állapot.</td></tr><tr><td>1.</td><td>S (0+0=0)</td><td>A (2+8=10), X (1+16=17), Y<sub>1</sub> (23+15=38)</td><td>Új: A, X, Y<sub>1</sub>.</td></tr><tr><td>2.</td><td>A (2+8=10)</td><td>B (3+8=11), D (4+7=11), X (1+16=17), Y<sub>1</sub> (23+15=38)</td><td>Új: B, D.</td></tr><tr><td>3.</td><td>B (3+8=11)</td><td>D (4+7=11), X (1+16=17), C<sub>1</sub> (18+11=29), Y<sub>1</sub> (23+15=38)</td><td>Új: C<sub>1</sub>.</td></tr><tr><td>4.</td><td>D (4+7=11)</td><td>K (9+5=14), X (1+16=17), C<sub>2</sub> (8+11=19), C<sub>1</sub> (18+11=29), Y<sub>1</sub> (23+15=38)</td><td>Új: C<sub>2</sub>, K.</td></tr><tr><td>5.</td><td>K (9+5=14)</td><td>V (12+4=16), X (1+16=17), C<sub>2</sub> (8+11=19), C<sub>1</sub> (18+11=29), Y<sub>1</sub> (23+15=38)</td><td>Új: V.</td></tr><tr><td>6.</td><td>V (12+4=16)</td><td>X (1+16=17), G (18+0=18), C<sub>2</sub> (8+11=19), W (15+4=19), C<sub>1</sub> (18+11=29), Y<sub>1</sub> (23+15=38)</td><td>Új: G, W.</td></tr><tr><td>7.</td><td>X (1+16=17)</td><td>G (18+0=18), C<sub>2</sub> (8+11=19), W (15+4=19), C<sub>1</sub> (18+11=29), Y<sub>2</sub> (21+15=36), Y<sub>1</sub> (23+15=38)</td><td>Új: Y<sub>2</sub>.</td></tr><tr><td>8.</td><td>G (18+0=18)</td><td>C<sub>2</sub> (8+11=19), W (15+4=19), C<sub>1</sub> (18+11=29), Y<sub>2</sub> (21+15=36), Y<sub>1</sub> (23+15=38)</td><td><strong>Cél, megállunk.</strong></td></tr></tbody></table></div>
+<figure class="u-plot u-tree" id="z26-astar-fa"><div class="u-scroll"><svg viewBox="0 0 392 494" width="392" role="img" class="u-tree-svg" style="min-width:392px" aria-labelledby="z26-astar-t-t"><title id="z26-astar-t-t">A 7(b) feladat A*-keresőfája g+h=f értékekkel</title><path class="u-tedge u-tedge-on" d="M223.125 22L95.25 91"/><path class="u-tedge" d="M223.125 22L289 91"/><path class="u-tedge" d="M223.125 22L351 91"/><path class="u-tedge" d="M95.25 108L41 177"/><path class="u-tedge u-tedge-on" d="M95.25 108L149.5 177"/><path class="u-tedge" d="M41 194L41 263"/><path class="u-tedge" d="M149.5 194L103 263"/><path class="u-tedge u-tedge-on" d="M149.5 194L196 263"/><path class="u-tedge u-tedge-on" d="M196 280L196 349"/><path class="u-tedge u-tedge-on" d="M196 366L165 435"/><path class="u-tedge" d="M196 366L227 435"/><path class="u-tedge" d="M289 108L289 177"/><g class="u-tnode u-tnode-vis"><circle cx="223.125" cy="14" r="7"/><text x="223.125" y="37" text-anchor="middle" class="u-tname">S</text><text x="223.125" y="52" text-anchor="middle" class="u-tmeta u-tf">0+0=0</text><text x="223.125" y="65" text-anchor="middle" class="u-tmeta">#1</text></g><g class="u-tnode u-tnode-vis"><circle cx="95.25" cy="100" r="7"/><text x="95.25" y="123" text-anchor="middle" class="u-tname">A</text><text x="95.25" y="138" text-anchor="middle" class="u-tmeta u-tf">2+8=10</text><text x="95.25" y="151" text-anchor="middle" class="u-tmeta">#2</text></g><g class="u-tnode u-tnode-vis"><circle cx="289" cy="100" r="7"/><text x="289" y="123" text-anchor="middle" class="u-tname">X</text><text x="289" y="138" text-anchor="middle" class="u-tmeta u-tf">1+16=17</text><text x="289" y="151" text-anchor="middle" class="u-tmeta">#7</text></g><g class="u-tnode u-tnode-front"><circle cx="351" cy="100" r="7"/><text x="351" y="123" text-anchor="middle" class="u-tname">Y<tspan class="u-tsub" dy="4">1</tspan></text><text x="351" y="138" text-anchor="middle" class="u-tmeta u-tf">23+15=38</text></g><g class="u-tnode u-tnode-vis"><circle cx="41" cy="186" r="7"/><text x="41" y="209" text-anchor="middle" class="u-tname">B</text><text x="41" y="224" text-anchor="middle" class="u-tmeta u-tf">3+8=11</text><text x="41" y="237" text-anchor="middle" class="u-tmeta">#3</text></g><g class="u-tnode u-tnode-vis"><circle cx="149.5" cy="186" r="7"/><text x="149.5" y="209" text-anchor="middle" class="u-tname">D</text><text x="149.5" y="224" text-anchor="middle" class="u-tmeta u-tf">4+7=11</text><text x="149.5" y="237" text-anchor="middle" class="u-tmeta">#4</text></g><g class="u-tnode u-tnode-front"><circle cx="41" cy="272" r="7"/><text x="41" y="295" text-anchor="middle" class="u-tname">C<tspan class="u-tsub" dy="4">1</tspan></text><text x="41" y="310" text-anchor="middle" class="u-tmeta u-tf">18+11=29</text></g><g class="u-tnode u-tnode-front"><circle cx="103" cy="272" r="7"/><text x="103" y="295" text-anchor="middle" class="u-tname">C<tspan class="u-tsub" dy="4">2</tspan></text><text x="103" y="310" text-anchor="middle" class="u-tmeta u-tf">8+11=19</text></g><g class="u-tnode u-tnode-vis"><circle cx="196" cy="272" r="7"/><text x="196" y="295" text-anchor="middle" class="u-tname">K</text><text x="196" y="310" text-anchor="middle" class="u-tmeta u-tf">9+5=14</text><text x="196" y="323" text-anchor="middle" class="u-tmeta">#5</text></g><g class="u-tnode u-tnode-vis"><circle cx="196" cy="358" r="7"/><text x="196" y="381" text-anchor="middle" class="u-tname">V</text><text x="196" y="396" text-anchor="middle" class="u-tmeta u-tf">12+4=16</text><text x="196" y="409" text-anchor="middle" class="u-tmeta">#6</text></g><g class="u-tnode u-tnode-goal"><circle cx="165" cy="444" r="7"/><text x="165" y="467" text-anchor="middle" class="u-tname">G</text><text x="165" y="482" text-anchor="middle" class="u-tmeta u-tf">18+0=18</text><text x="165" y="495" text-anchor="middle" class="u-tmeta">#8</text></g><g class="u-tnode u-tnode-front"><circle cx="227" cy="444" r="7"/><text x="227" y="467" text-anchor="middle" class="u-tname">W</text><text x="227" y="482" text-anchor="middle" class="u-tmeta u-tf">15+4=19</text></g><g class="u-tnode u-tnode-front"><circle cx="289" cy="186" r="7"/><text x="289" y="209" text-anchor="middle" class="u-tname">Y<tspan class="u-tsub" dy="4">2</tspan></text><text x="289" y="224" text-anchor="middle" class="u-tmeta u-tf">21+15=36</text></g></svg></div><figcaption>Az A* keresőfája ABC-döntetlenfeloldással és belelépéskori célteszttel. A csomópont alatt g + h = f, alatta a belelépés sorszáma. Az ismételt állapotok indexe a feltárás sorrendje: C<sub>1</sub> a B, C<sub>2</sub> a D gyereke; Y<sub>1</sub> az S, Y<sub>2</sub> az X gyereke. A kiemelt út S → A → D → K → V → G, költsége 18.</figcaption></figure>
+<p><strong>i. A keresési fa:</strong> a fenti ábra. Minden csomópont mellé írd oda a g + h = f értéket; ebből látszik, miért éppen azt választottad.</p>
+<p><strong>ii. A talált útvonal:</strong> <strong>S → A → D → K → V → G, költsége 18</strong>, 8 belelépéssel.</p>
+<p><strong>iii. A frontban maradt:</strong> <strong>C<sub>2</sub> (8+11=19), W (15+4=19), C<sub>1</sub> (18+11=29), Y<sub>2</sub> (21+15=36), Y<sub>1</sub> (23+15=38)</strong>.</p>
+<p>Két pillanat érdemel külön figyelmet. A 2. lépés után a B és a D f-értéke egyenlő (11); itt az ABC dönt, ezért a B-be lépünk előbb, pedig onnan drága út vezet tovább. A 7. lépésben az X-be lépünk a G előtt, mert az X f-értéke (17) kisebb, mint a G-é (18). Aki a célt már felvételkor elfogadja, ezt a lépést kihagyja, és más frontot ad meg.</p>
+<details class="u-practice" id="gyak-z26-javitott"><summary>Mi lenne, ha a becslés elfogadható lenne? (h(W) = 2)</summary>
+<p>A W helyes becslése legfeljebb 2 lehet, hiszen a W-ből egy 2 költségű él visz a célba. Ha h(W) = 2, a V kiterjesztése után a W f-értéke 15 + 2 = 17 lesz, kisebb a G 18-asánál, ezért a W-be lépünk előbb.</p>
+<div class="u-table-wrap"><table class="u-table u-table-trace" id="z26-javitott-front"><caption>Ugyanez h(W) = 2 elfogadható becsléssel. A V kiterjesztése után a W (15 + 2 = 17) megelőzi a G-t (18), és a keresés az optimális, 17 költségű S → A → D → K → V → W → G utat adja.</caption><thead><tr><th>Lépés</th><th>Belépünk</th><th>A front utána (g+h=f), rendezve</th><th>Mi történt?</th></tr></thead><tbody><tr><td>0.</td><td>–</td><td>S (0+0=0)</td><td>A front a Start állapot.</td></tr><tr><td>1.</td><td>S (0+0=0)</td><td>A (2+8=10), X (1+16=17), Y (23+15=38)</td><td>Új: A, X, Y.</td></tr><tr><td>2.</td><td>A (2+8=10)</td><td>B (3+8=11), D (4+7=11), X (1+16=17), Y (23+15=38)</td><td>Új: B, D.</td></tr><tr><td>3.</td><td>B (3+8=11)</td><td>D (4+7=11), X (1+16=17), C<sub>1</sub> (18+11=29), Y (23+15=38)</td><td>Új: C<sub>1</sub>.</td></tr><tr><td>4.</td><td>D (4+7=11)</td><td>K (9+5=14), X (1+16=17), C<sub>2</sub> (8+11=19), C<sub>1</sub> (18+11=29), Y (23+15=38)</td><td>Új: C<sub>2</sub>, K.</td></tr><tr><td>5.</td><td>K (9+5=14)</td><td>V (12+4=16), X (1+16=17), C<sub>2</sub> (8+11=19), C<sub>1</sub> (18+11=29), Y (23+15=38)</td><td>Új: V.</td></tr><tr><td>6.</td><td>V (12+4=16)</td><td>W (15+2=17), X (1+16=17), G<sub>1</sub> (18+0=18), C<sub>2</sub> (8+11=19), C<sub>1</sub> (18+11=29), Y (23+15=38)</td><td>Új: G<sub>1</sub>, W.</td></tr><tr><td>7.</td><td>W (15+2=17)</td><td>G<sub>2</sub> (17+0=17), X (1+16=17), G<sub>1</sub> (18+0=18), C<sub>2</sub> (8+11=19), C<sub>1</sub> (18+11=29), Y (23+15=38)</td><td>Új: G<sub>2</sub>.</td></tr><tr><td>8.</td><td>G<sub>2</sub> (17+0=17)</td><td>X (1+16=17), G<sub>1</sub> (18+0=18), C<sub>2</sub> (8+11=19), C<sub>1</sub> (18+11=29), Y (23+15=38)</td><td><strong>Cél, megállunk.</strong></td></tr></tbody></table></div>
+<p>Az eredmény <strong>S → A → D → K → V → W → G, költsége 17</strong>, a valódi optimum. Ez mutatja, miért fontos az <a class="xref" href="10-informalt-kereses.html#elfogadhato-vs-konzisztens">elfogadhatóság</a>: egyetlen túlbecslő érték elég ahhoz, hogy az A* elveszítse az optimalitási garanciát.</p>
+</details>
+<div class="u-compare" id="z26-osszevetes">
+<div><span class="u-tag">MÉLYSÉGI</span><p>A front eleje dönt, a költség nem számít. Út: S → A → B → C → E → F → V → G, <strong>34</strong>. Kevés memória, nincs garancia a legolcsóbb útra.</p></div>
+<div><span class="u-tag">A*</span><p>A legkisebb g + h dönt. Út: S → A → D → K → V → G, <strong>18</strong>. Elfogadható becsléssel garantáltan optimális lenne; itt a h(W) túlbecslése miatt 1-gyel drágább az optimumnál.</p></div>
+</div>
+<p>A teljes levezetés minden konvencióval: <a class="xref" href="09-neminformalt-kereses.html#gyak-zh">9. fejezet (mélységi)</a> és <a class="xref" href="10-informalt-kereses.html#gyak-zh">10. fejezet (A*)</a>. Egy új gyakorló gráf mind az öt keresővel: <a class="xref" href="11-zh-gyakorlo.html#gyak-kereses-uj">11. fejezet</a>.</p>
+</section>
+
+<!-- 09 · GENETIKUS -->
+<section id="genetikus" class="chapter-section"><span class="section-index">09 / 8. FELADAT · 10 PONT</span>
+<h2>Egy generáció a lámpás feladaton.</h2>
+<figure class="u-quote"><blockquote><p>„Egy okos otthonban 8 lámpa van. Minden lámpa különböző fényerővel világít, és különböző energiafogyasztása van. A cél az, hogy a lehető legnagyobb fényerőt érjük el, miközben az összes energiafogyasztás nem haladhatja meg a 20 egységet.”</p></blockquote><figcaption>Zh (2026. 12. 05.), 8. feladat, 10. oldal, 10 pont. Azonos a minta-zh 9. feladatával.</figcaption></figure>
+<div class="u-table-wrap"><table class="u-table u-table-num" id="z26-lampak"><caption>A nyolc lámpa adatai a feladatlapról. A kromoszóma 8 bites: az i-edik bit az i-edik lámpa (A … H), 1 = bekapcsolva, 0 = kikapcsolva.</caption>
+<thead><tr><th>Lámpa</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr></thead><tbody>
+<tr><td>Fényerő</td><td>8</td><td>6</td><td>10</td><td>4</td><td>7</td><td>5</td><td>9</td><td>12</td></tr>
+<tr><td>Energia</td><td>5</td><td>4</td><td>7</td><td>3</td><td>6</td><td>2</td><td>6</td><td>9</td></tr>
+</tbody></table></div>
+<p>Ez a hátizsákfeladat egy változata: a lámpák a tárgyak, a fényerő az érték, az energia a súly, a 20 egység a teherbírás. A feladat egy generációt kér hat részben. Egy dolgot a feladatlap nem mond meg: mennyi a fitnesz, ha egy egyed túllépi a 20 egységet. A <a class="xref" href="08-genetikus-algoritmusok.html#targyak">kurzus hátizsákprogramja</a> szerint ilyenkor <strong>0</strong>; ezt írd le a megoldás elején, mert minden további lépés ezen múlik.</p>
+<p><strong>(a) Az egyedek.</strong> A lámpákat A-tól H-ig sorban vesszük; amelyik ég, oda 1 kerül.</p>
+<ul>
+<li>C₁: D, E, F ég → <code>00011100</code></li>
+<li>C₂: A, E ég → <code>10001000</code></li>
+<li>C₃: A, B, C, E, G ég → <code>11101010</code></li>
+<li>C₄: A, F, H ég → <code>10000101</code></li>
+</ul>
+<p><strong>(b) A fitneszértékek.</strong> Minden egyednél összeadjuk a bekapcsolt lámpák energiáját és fényerejét. Ha az energia legfeljebb 20, a fitnesz a fényerő; ha több, 0.</p>
+<ul>
+<li>f(C₁): energia 3 + 6 + 2 = 11, fényerő 4 + 7 + 5 = <strong>16</strong>.</li>
+<li>f(C₂): energia 5 + 6 = 11, fényerő 8 + 7 = <strong>15</strong>.</li>
+<li>f(C₃): energia 5 + 4 + 7 + 6 + 6 = 28 &gt; 20, ezért a fitnesz <strong>0</strong>. A fényereje 40 lenne, a legnagyobb a négy közül, de a megoldás nem érvényes.</li>
+<li>f(C₄): energia 5 + 2 + 9 = 16, fényerő 8 + 5 + 12 = <strong>25</strong>.</li>
+</ul>
+<p><strong>(c) Versenyeztetéses szelekció.</strong> Minden párból a nagyobb fitneszű egyed lesz szülő. C₁–C₃: 16 &gt; 0, C₁ nyer. C₂–C₃: 15 &gt; 0, C₂ nyer. A szülők: <strong>C₁ és C₂</strong>. A legjobb egyed (C₄) nem lett szülő, mert nem került versenybe.</p>
+<p><strong>(d) Egypontos keresztezés a 3. bit után.</strong> Mindkét szülőt a 3. bit után kettévágjuk, és a végeket kicseréljük:</p>
+<p class="u-formula">C₁ = 000 | 11100 &nbsp;&nbsp; C₂ = 100 | 01000<br>C₅ = 000 | 01000 = <code>00001000</code> &nbsp;&nbsp; C₆ = 100 | 11100 = <code>10011100</code></p>
+<p>A C₅-ben csak az E ég: energia 6, f(C₅) = <strong>7</strong>. A C₆-ban az A, D, E, F ég: energia 5 + 3 + 6 + 2 = 16, fényerő 8 + 4 + 7 + 5, tehát f(C₆) = <strong>24</strong>. Az egyik utód jobb mindkét szülőnél, a másik rosszabb: a keresztezés a jó és a rossz részeket is összerakhatja.</p>
+<div class="u-table-wrap"><table class="u-table u-table-num" id="z26-ga-tabla"><caption>A négy egyed és a két utód egy táblázatban. A fitnesz a fényerő, ha az energia legfeljebb 20; különben 0.</caption><thead><tr><th>Egyed</th><th>Kromoszóma (A…H)</th><th>Ég</th><th>Fényerő</th><th>Energia</th><th>Fitnesz</th></tr></thead><tbody><tr><td>C₁</td><td><code>00011100</code></td><td>D, E, F</td><td>16</td><td>11</td><td><strong>16</strong></td></tr><tr><td>C₂</td><td><code>10001000</code></td><td>A, E</td><td>15</td><td>11</td><td><strong>15</strong></td></tr><tr><td>C₃</td><td><code>11101010</code></td><td>A, B, C, E, G</td><td>40</td><td>28 &gt; 20</td><td><strong>0</strong></td></tr><tr><td>C₄</td><td><code>10000101</code></td><td>A, F, H</td><td>25</td><td>16</td><td><strong>25</strong></td></tr><tr><td>C₅</td><td><code>00001000</code></td><td>E</td><td>7</td><td>6</td><td><strong>7</strong></td></tr><tr><td>C₆</td><td><code>10011100</code></td><td>A, D, E, F</td><td>24</td><td>16</td><td><strong>24</strong></td></tr></tbody></table></div>
+<p><strong>(e) Elitizmus.</strong> Az elitizmus a legjobb egyedeket változtatás nélkül átviszi a következő populációba. A hat egyed (négy eredeti és két utód) közös rangsorából a három legjobb: <strong>C₄ (25), C₆ (24), C₁ (16)</strong>. Írd le, melyik halmazból választasz. Ha valaki csak a négy eredeti egyedből választ, C₄, C₁, C₂ jön ki; a feladat sorrendje (az utódok után kérdez) a hatból való választást sugallja.</p>
+<div class="u-table-wrap"><table class="u-table u-table-num" id="z26-ga-rangsor"><caption>A hat egyed fitnesz szerinti rangsora. A kiemelt első három az elit; a többi közül rangsor alapú túlélésnél a legjobb helyezésűnek, C₂-nek van a legtöbb esélye.</caption><thead><tr><th>Hely</th><th>Egyed</th><th>Kromoszóma</th><th>Fitnesz</th></tr></thead><tbody><tr class="u-row-hit"><td>1.</td><td>C₄</td><td><code>10000101</code></td><td>25</td></tr><tr class="u-row-hit"><td>2.</td><td>C₆</td><td><code>10011100</code></td><td>24</td></tr><tr class="u-row-hit"><td>3.</td><td>C₁</td><td><code>00011100</code></td><td>16</td></tr><tr><td>4.</td><td>C₂</td><td><code>10001000</code></td><td>15</td></tr><tr><td>5.</td><td>C₅</td><td><code>00001000</code></td><td>7</td></tr><tr><td>6.</td><td>C₃</td><td><code>11101010</code></td><td>0</td></tr></tbody></table></div>
+<p><strong>(f) Rangsor alapú túlélés.</strong> Itt a továbbjutás esélye a fitnesz szerinti <em>helyezéstől</em> függ, nem a fitnesz nagyságától. Az elit után maradt egyedek rangsora: C₂ (15), C₅ (7), C₃ (0). A legtöbb esélye a legjobb helyezésű <strong>C₂</strong>-nek van. A rangsor alapú módszer előnye, hogy egy kiugróan jó egyed sem szorítja ki teljesen a többit. A képletek és buktatóik: <a class="xref" href="08-genetikus-algoritmusok.html#tuleles-modszerek">8. fejezet, túlélési módszerek</a>.</p>
+<p class="u-key">A teljes feladat egy táblázatban elfér: egyed, bitek, ég, energia, fitnesz. Minden új egyed egy új sor. A túlsúlyos egyed fitnesze 0, és ezt egy mondatban rögzítsd.</p>
+<p>Egy új lámpás változat kétpontos keresztezéssel és mutációval: <a class="xref" href="11-zh-gyakorlo.html#genetikus">11. fejezet, genetikus algoritmus</a>.</p>
+</section>
+
+<!-- 10 · HÁLÓ -->
+<section id="halo" class="chapter-section"><span class="section-index">10 / 9. FELADAT · 5 PONT · ÚJ HÁLÓ</span>
+<h2>Előreterjesztés három különböző aktivációs függvénnyel.</h2>
+<figure class="u-quote"><blockquote><p>„Adott az alábbi mesterséges neurális háló. Válaszoljon az alábbi kérdésekre: (a) Mi az 1. rejtett réteg neuronjainak aktivációs potenciáljai? (b) Mi a 2. rejtett réteg neuronjainak kimenetei? (c) Mi az egész háló kimenete? (d) Hány neuron esetében nem egyezik meg az aktivációs potenciál és a neuron kimenete? (e) Ha meg szeretnénk változtatni a háló kimenetetét, milyen aktivációs függvényt lehetne megadni a kimeneti réteg neuronjához?”</p></blockquote><figcaption>Zh (2026. 12. 05.), 9. feladat, 11. oldal, 5 pont. A kérdések a minta-zh 4. feladatáéi, a háló súlyai és aktivációs függvényei újak.</figcaption></figure>
+<figure class="u-plot u-plot-wide u-plot-fw" id="halo26-abra"><svg viewBox="0 0 660 330" role="img" aria-labelledby="halo26-t"><title id="halo26-t">A 9. feladat hálója. Bemenetek: x₁ = −2, x₂ = 5, x₃ = −3. Első rejtett réteg (ReLU): x₁→h₁ −2, x₁→h₃ 2, x₂→h₁ 3, x₂→h₂ 1, x₂→h₃ 2, x₃→h₁ 2, x₃→h₂ 4. Második rejtett réteg (küszöb 0-nál): h₂→g₁ 3, h₃→g₁ 2, a g₁ torzítása −20; h₁→g₂ 2, h₂→g₂ 2, h₃→g₂ −2. Kimenet (lineáris, α = 2): g₁→y súlya a fényképen olvashatatlan, g₂→y 2.</title><defs><marker id="h26-ny" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="u-arrowhead"/></marker></defs>
+<text x="100" y="16" text-anchor="middle" class="u-svg-label">bemeneti réteg</text><text x="300" y="16" text-anchor="middle" class="u-svg-label">1. rejtett réteg</text><text x="465" y="16" text-anchor="middle" class="u-svg-label">2. rejtett réteg</text><text x="595" y="16" text-anchor="middle" class="u-svg-label">kimeneti réteg</text>
+<text x="300" y="32" text-anchor="middle" class="u-svg-small">ReLU</text><text x="465" y="32" text-anchor="middle" class="u-svg-small">küszöb 0-nál</text><text x="595" y="32" text-anchor="middle" class="u-svg-small">lineáris, α = 2</text>
+<g transform="translate(0,30)">
+<path class="u-edge" d="M48 52H80" marker-end="url(#h26-ny)"/><path class="u-edge" d="M48 147H80" marker-end="url(#h26-ny)"/><path class="u-edge" d="M48 242H80" marker-end="url(#h26-ny)"/>
+<path class="u-edge u-edge-neg" d="M118 52L280 52" marker-end="url(#h26-ny)"/><path class="u-edge" d="M113 64L286 228" marker-end="url(#h26-ny)"/>
+<path class="u-edge" d="M116 139L282 61" marker-end="url(#h26-ny)"/><path class="u-edge" d="M118 147L280 147" marker-end="url(#h26-ny)"/><path class="u-edge" d="M116 155L282 233" marker-end="url(#h26-ny)"/>
+<path class="u-edge" d="M113 230L286 66" marker-end="url(#h26-ny)"/><path class="u-edge" d="M116 234L282 156" marker-end="url(#h26-ny)"/>
+<path class="u-edge" d="M315 63L450 186" marker-end="url(#h26-ny)"/><path class="u-edge" d="M317 142L446 103" marker-end="url(#h26-ny)"/><path class="u-edge" d="M317 152L446 191" marker-end="url(#h26-ny)"/><path class="u-edge" d="M313 229L452 111" marker-end="url(#h26-ny)"/><path class="u-edge u-edge-neg" d="M317 237L446 202" marker-end="url(#h26-ny)"/>
+<path class="u-edge" d="M465 30V77" marker-end="url(#h26-ny)"/>
+<path class="u-edge" d="M482 104L576 140" marker-end="url(#h26-ny)"/><path class="u-edge" d="M482 190L576 154" marker-end="url(#h26-ny)"/><path class="u-edge" d="M613 147H652" marker-end="url(#h26-ny)"/>
+<circle class="u-node" cx="100" cy="52" r="18"/><text x="100" y="56" text-anchor="middle" class="u-svg-small">−2</text><circle class="u-node" cx="100" cy="147" r="18"/><text x="100" y="151" text-anchor="middle" class="u-svg-small">5</text><circle class="u-node" cx="100" cy="242" r="18"/><text x="100" y="246" text-anchor="middle" class="u-svg-small">−3</text>
+<circle class="u-node u-node-strong" cx="300" cy="52" r="18"/><text x="300" y="56" text-anchor="middle" class="u-svg-small">h₁</text><circle class="u-node u-node-strong" cx="300" cy="147" r="18"/><text x="300" y="151" text-anchor="middle" class="u-svg-small">h₂</text><circle class="u-node u-node-strong" cx="300" cy="242" r="18"/><text x="300" y="246" text-anchor="middle" class="u-svg-small">h₃</text>
+<circle class="u-node u-node-strong" cx="465" cy="97" r="18"/><text x="465" y="101" text-anchor="middle" class="u-svg-small">g₁</text><circle class="u-node u-node-strong" cx="465" cy="197" r="18"/><text x="465" y="201" text-anchor="middle" class="u-svg-small">g₂</text>
+<circle class="u-node u-node-strong" cx="595" cy="147" r="18"/><text x="595" y="151" text-anchor="middle" class="u-svg-small">y</text>
+<text x="8" y="44" class="u-svg-small">x₁ = −2</text><text x="8" y="139" class="u-svg-small">x₂ = 5</text><text x="8" y="234" class="u-svg-small">x₃ = −3</text>
+<text class="u-wt" x="200" y="46" text-anchor="middle">−2</text><text class="u-wt" x="140" y="96" text-anchor="middle">2</text><text class="u-wt" x="150" y="114" text-anchor="middle">3</text><text class="u-wt" x="170" y="141" text-anchor="middle">1</text><text class="u-wt" x="150" y="178" text-anchor="middle">2</text><text class="u-wt" x="142" y="196" text-anchor="middle">2</text><text class="u-wt" x="160" y="226" text-anchor="middle">4</text>
+<text class="u-wt" x="340" y="92" text-anchor="middle">2</text><text class="u-wt" x="350" y="126" text-anchor="middle">3</text><text class="u-wt" x="352" y="176" text-anchor="middle">2</text><text class="u-wt" x="335" y="200" text-anchor="middle">2</text><text class="u-wt" x="352" y="242" text-anchor="middle">−2</text>
+<text class="u-wt" x="474" y="46">−20</text><text class="u-wt" x="532" y="112" text-anchor="middle">?</text><text class="u-wt" x="530" y="186" text-anchor="middle">2</text>
+<text x="595" y="183" text-anchor="middle" class="u-svg-small">kimenet</text>
+</g></svg><figcaption>A 9. feladat hálója újrarajzolva a feladatlap fényképe alapján. A szaggatott élek negatív súlyúak. A g₁ neuronba −20-as torzítás érkezik. A g₁ → y él súlya a fényképen nem olvasható; a háló kimenetét nem befolyásolja, mert a g₁ kimenete 0 (lásd a kiegészítést).</figcaption></figure>
+<div class="u-table-wrap"><table class="u-table" id="halo26-sulyok"><caption>A háló súlyai neuronként: melyik élen milyen súllyal érkezik a bemenet. A rajz sűrű részén ebből a táblázatból érdemes dolgozni.</caption>
+<thead><tr><th>Neuron</th><th>Bejövő élek (súly)</th><th>Torzítás</th><th>Aktiváció</th></tr></thead><tbody>
+<tr><td>h₁</td><td>x₁ (−2), x₂ (3), x₃ (2)</td><td>–</td><td>ReLU</td></tr>
+<tr><td>h₂</td><td>x₂ (1), x₃ (4)</td><td>–</td><td>ReLU</td></tr>
+<tr><td>h₃</td><td>x₁ (2), x₂ (2)</td><td>–</td><td>ReLU</td></tr>
+<tr><td>g₁</td><td>h₂ (3), h₃ (2)</td><td>−20</td><td>küszöb 0-nál</td></tr>
+<tr><td>g₂</td><td>h₁ (2), h₂ (2), h₃ (−2)</td><td>–</td><td>küszöb 0-nál</td></tr>
+<tr><td>y</td><td>g₁ (olvashatatlan), g₂ (2)</td><td>–</td><td>lineáris, α = 2</td></tr>
+</tbody></table></div>
+<p>Ez a háló három különböző aktivációs függvényt használ, rétegenként egyet. A számolás menete mindig ugyanaz: minden neuronnál összeadjuk a bejövő élek súlyának és a küldő neuron <em>kimenetének</em> szorzatát, hozzáadjuk a torzítást (ha van), és erre alkalmazzuk az aktivációs függvényt. A bemeneti réteg csak továbbadja a bemenetet. Jelölje h₁, h₂, h₃ az első, g₁, g₂ a második rejtett réteg neuronjait, y a kimenetet.</p>
+<div class="u-compare" id="halo26-fuggvenyek">
+<div><span class="u-tag">1. REJTETT · RELU</span><p><a class="xref" href="06-neuralis-halozatok.html#galeria-relu">ReLU</a>(a) = max(0, a). A pozitív potenciál változatlanul megy tovább, a negatívból 0 lesz.</p></div>
+<div><span class="u-tag">2. REJTETT · KÜSZÖB 0-NÁL</span><p><a class="xref" href="06-neuralis-halozatok.html#galeria-threshold">Küszöbfüggvény</a>: 1, ha a ≥ 0, különben 0. A kimenet csak 0 vagy 1 lehet, bármekkora a potenciál.</p></div>
+<div><span class="u-tag">KIMENET · LINEÁRIS, α = 2</span><p><a class="xref" href="06-neuralis-halozatok.html#galeria-linear">Lineáris</a>: f(a) = α · a = 2a. A potenciált kétszeresére nyújtja.</p></div>
+</div>
+<p><strong>(a) Az 1. rejtett réteg aktivációs potenciáljai.</strong> Minden h-neuronba azok a bemenetek futnak, amelyekből él vezet hozzá:</p>
+<ul>
+<li>a(h₁) = (−2)·x₁ + 3·x₂ + 2·x₃ = (−2)·(−2) + 3·5 + 2·(−3) = 4 + 15 − 6 = <strong>13</strong></li>
+<li>a(h₂) = 1·x₂ + 4·x₃ = 5 + 4·(−3) = 5 − 12 = <strong>−7</strong></li>
+<li>a(h₃) = 2·x₁ + 2·x₂ = 2·(−2) + 2·5 = −4 + 10 = <strong>6</strong></li>
+</ul>
+<p>A ReLU után a kimenetek: h₁ = 13, h₂ = <strong>0</strong> (a −7 negatív), h₃ = 6. A következő rétegbe ezek a kimenetek mennek, nem a potenciálok.</p>
+<p><strong>(b) A 2. rejtett réteg kimenetei.</strong></p>
+<ul>
+<li>a(g₁) = 3·h₂ + 2·h₃ − 20 = 3·0 + 2·6 − 20 = <strong>−8</strong> → küszöb: −8 &lt; 0, a kimenet <strong>0</strong></li>
+<li>a(g₂) = 2·h₁ + 2·h₂ + (−2)·h₃ = 2·13 + 2·0 − 2·6 = 26 − 12 = <strong>14</strong> → küszöb: 14 ≥ 0, a kimenet <strong>1</strong></li>
+</ul>
+<p>Figyeld meg a g₁-et: ha valaki a h₂ potenciáljával (−7) számolna tovább, a(g₁) = −21 + 12 − 20 = −29 lenne. A kimenet ugyan most is 0 maradna, de a részeredmény hibás, és más számokkal a végeredmény is elromlana.</p>
+<p><strong>(c) Az egész háló kimenete.</strong> A kimeneti neuron potenciálja a g-kimenetek súlyozott összege. A g₁ kimenete 0, ezért a súlyától függetlenül 0-t ad hozzá:</p>
+<p class="u-formula">a(y) = w₁·0 + 2·1 = 2 &nbsp; → &nbsp; y = f(2) = 2 · 2 = <strong>4</strong></p>
+<p><strong>(d) Hány neuronnál tér el a potenciál a kimenettől?</strong> <strong>Négynél</strong>:</p>
+<ul>
+<li>h₂: potenciál −7, kimenet 0 (a ReLU levágja a negatívat);</li>
+<li>g₁: potenciál −8, kimenet 0 (küszöb alatt);</li>
+<li>g₂: potenciál 14, kimenet 1 (a küszöbfüggvény a pozitív potenciálból is 1-et csinál);</li>
+<li>y: potenciál 2, kimenet 4 (a lineáris függvény kétszerez).</li>
+</ul>
+<p>A h₁ (13) és a h₃ (6) pozitív, ott a ReLU nem változtat. A bemeneti réteg neuronjai csak továbbítanak, náluk nincs eltérés. A minta-zh ugyanezen kérdésére kettő volt a válasz, mert ott minden neuron ReLU volt. Itt a küszöbfüggvény és a lineáris függvény a pozitív potenciált is megváltoztatja; ez a kérdés csapdája.</p>
+<p><strong>(e) Milyen aktivációs függvény változtatná meg a kimenetet?</strong> A kimeneti potenciál 2. Bármelyik olyan függvény más eredményt ad, amelyre f(2) ≠ 4. Például:</p>
+<ul>
+<li>ReLU vagy identitás (α = 1): f(2) = 2;</li>
+<li>küszöbfüggvény: f(2) = 1;</li>
+<li>szigmoid: f(2) = 1 / (1 + e<sup>−2</sup>) ≈ 0,88;</li>
+<li>lineáris más meredekséggel, például α = 3: f(2) = 6.</li>
+</ul>
+<p>Egy szó elég a feladatlapra, például „ReLU (a kimenet 2 lenne)”. A zárójeles szám mutatja, hogy a hatását is érted.</p>
+<aside class="u-add" id="add-halo26-olvasat"><h3>Kiegészítés · Így olvastuk le a fényképet</h3><p>A fénykép a kinyomtatott feladatlapról készült, ezért néhány címke nehezen olvasható. A g₁ → y él súlya a kör szélére esik, és a fényképen nem dönthető el (a minta-zh hasonló helyén 3 állt). Ez a válaszon nem változtat: a g₁ kimenete 0, így a súlya bármekkora lehet, a szorzat 0. Az x₂ → h₃ él súlyát 2-nek olvastuk, mert a felnagyított képen egyértelműen ez látszik. A zh-n is érdemes egy kétértelmű címke olvasatát leírni; a javító így a menetet akkor is tudja értékelni, ha más olvasatot várt.</p></aside>
+<p class="u-simple"><strong>Egyszerűen mondva</strong>Rétegről rétegre haladunk. Minden neuronnál: szorzatösszeg + torzítás = potenciál, aztán az adott réteg függvénye = kimenet. Tovább mindig a kimenet megy. A minta-zh ReLU-hálójának levezetése és új bemenetekkel készült változatai: <a class="xref" href="06-neuralis-halozatok.html#gyak-elorejatszas">6. fejezet</a>, <a class="xref" href="11-zh-gyakorlo.html#gyak-halo-uj">11. fejezet</a>.</p>
+</section>
+
+<!-- 11 · SOFTMAX -->
+<section id="softmax" class="chapter-section"><span class="section-index">11 / 10. FELADAT · 4 PONT · ÚJ</span>
+<h2>Cica vagy kutya? Ugyanaz a háló softmax-kimenettel.</h2>
+<figure class="u-quote"><blockquote><p>„Adott az előző hálózat módosított 2. rejtett réteggel és kimeneti réteggel. (a) Mi a 2. rejtett réteg neuronjainak az új kimenetei? (b) Mi az egész háló kimenetei (elég képlettel)? (c) Mit ad eredményül a hálózat, és miért?”</p></blockquote><figcaption>Zh (2026. 12. 05.), 10. feladat, 12. oldal, 4 pont</figcaption></figure>
+<figure class="u-plot u-plot-wide u-plot-fw" id="softmax26-abra"><svg viewBox="0 0 700 330" role="img" aria-labelledby="softmax26-t"><title id="softmax26-t">A 10. feladat hálója. Az első rejtett réteg és a második rejtett réteg bemenő súlyai azonosak a 9. feladattal, a második rejtett réteg aktivációja most ReLU. Kimeneti réteg softmaxszal, két neuron: Cica és Kutya. Súlyok: g₁→Cica 5, g₁→Kutya 7, g₂→Cica 5, g₂→Kutya 1.</title><defs><marker id="s26-ny" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="u-arrowhead"/></marker></defs>
+<text x="100" y="16" text-anchor="middle" class="u-svg-label">bemeneti réteg</text><text x="300" y="16" text-anchor="middle" class="u-svg-label">1. rejtett réteg</text><text x="465" y="16" text-anchor="middle" class="u-svg-label">2. rejtett réteg</text><text x="600" y="16" text-anchor="middle" class="u-svg-label">kimeneti réteg</text>
+<text x="300" y="32" text-anchor="middle" class="u-svg-small">ReLU</text><text x="465" y="32" text-anchor="middle" class="u-svg-small">ReLU (új)</text><text x="600" y="32" text-anchor="middle" class="u-svg-small">softmax (új)</text>
+<g transform="translate(0,30)">
+<path class="u-edge" d="M48 52H80" marker-end="url(#s26-ny)"/><path class="u-edge" d="M48 147H80" marker-end="url(#s26-ny)"/><path class="u-edge" d="M48 242H80" marker-end="url(#s26-ny)"/>
+<path class="u-edge u-edge-neg" d="M118 52L280 52" marker-end="url(#s26-ny)"/><path class="u-edge" d="M113 64L286 228" marker-end="url(#s26-ny)"/>
+<path class="u-edge" d="M116 139L282 61" marker-end="url(#s26-ny)"/><path class="u-edge" d="M118 147L280 147" marker-end="url(#s26-ny)"/><path class="u-edge" d="M116 155L282 233" marker-end="url(#s26-ny)"/>
+<path class="u-edge" d="M113 230L286 66" marker-end="url(#s26-ny)"/><path class="u-edge" d="M116 234L282 156" marker-end="url(#s26-ny)"/>
+<path class="u-edge" d="M315 63L450 186" marker-end="url(#s26-ny)"/><path class="u-edge" d="M317 142L446 103" marker-end="url(#s26-ny)"/><path class="u-edge" d="M317 152L446 191" marker-end="url(#s26-ny)"/><path class="u-edge" d="M313 229L452 111" marker-end="url(#s26-ny)"/><path class="u-edge u-edge-neg" d="M317 237L446 202" marker-end="url(#s26-ny)"/>
+<path class="u-edge" d="M465 30V77" marker-end="url(#s26-ny)"/>
+<path class="u-edge" d="M483 97H580" marker-end="url(#s26-ny)"/><path class="u-edge" d="M480 108L583 186" marker-end="url(#s26-ny)"/><path class="u-edge" d="M480 186L583 108" marker-end="url(#s26-ny)"/><path class="u-edge" d="M483 197H580" marker-end="url(#s26-ny)"/>
+<path class="u-edge" d="M618 97H646" marker-end="url(#s26-ny)"/><path class="u-edge" d="M618 197H646" marker-end="url(#s26-ny)"/>
+<circle class="u-node" cx="100" cy="52" r="18"/><text x="100" y="56" text-anchor="middle" class="u-svg-small">−2</text><circle class="u-node" cx="100" cy="147" r="18"/><text x="100" y="151" text-anchor="middle" class="u-svg-small">5</text><circle class="u-node" cx="100" cy="242" r="18"/><text x="100" y="246" text-anchor="middle" class="u-svg-small">−3</text>
+<circle class="u-node u-node-strong" cx="300" cy="52" r="18"/><text x="300" y="56" text-anchor="middle" class="u-svg-small">h₁</text><circle class="u-node u-node-strong" cx="300" cy="147" r="18"/><text x="300" y="151" text-anchor="middle" class="u-svg-small">h₂</text><circle class="u-node u-node-strong" cx="300" cy="242" r="18"/><text x="300" y="246" text-anchor="middle" class="u-svg-small">h₃</text>
+<circle class="u-node u-node-strong" cx="465" cy="97" r="18"/><text x="465" y="101" text-anchor="middle" class="u-svg-small">g₁</text><circle class="u-node u-node-strong" cx="465" cy="197" r="18"/><text x="465" y="201" text-anchor="middle" class="u-svg-small">g₂</text>
+<circle class="u-node u-node-strong" cx="600" cy="97" r="18"/><text x="600" y="101" text-anchor="middle" class="u-svg-small">z₁</text><circle class="u-node u-node-strong" cx="600" cy="197" r="18"/><text x="600" y="201" text-anchor="middle" class="u-svg-small">z₂</text>
+<text x="652" y="101" class="u-svg-small">Cica</text><text x="652" y="201" class="u-svg-small">Kutya</text>
+<text x="8" y="44" class="u-svg-small">x₁ = −2</text><text x="8" y="139" class="u-svg-small">x₂ = 5</text><text x="8" y="234" class="u-svg-small">x₃ = −3</text>
+<text class="u-wt" x="200" y="46" text-anchor="middle">−2</text><text class="u-wt" x="140" y="96" text-anchor="middle">2</text><text class="u-wt" x="150" y="114" text-anchor="middle">3</text><text class="u-wt" x="170" y="141" text-anchor="middle">1</text><text class="u-wt" x="150" y="178" text-anchor="middle">2</text><text class="u-wt" x="142" y="196" text-anchor="middle">2</text><text class="u-wt" x="160" y="226" text-anchor="middle">4</text>
+<text class="u-wt" x="340" y="92" text-anchor="middle">2</text><text class="u-wt" x="350" y="126" text-anchor="middle">3</text><text class="u-wt" x="352" y="176" text-anchor="middle">2</text><text class="u-wt" x="335" y="200" text-anchor="middle">2</text><text class="u-wt" x="352" y="242" text-anchor="middle">−2</text>
+<text class="u-wt" x="474" y="46">−20</text><text class="u-wt" x="530" y="90" text-anchor="middle">5</text><text class="u-wt" x="508" y="140" text-anchor="middle">7</text><text class="u-wt" x="556" y="140" text-anchor="middle">5</text><text class="u-wt" x="530" y="214" text-anchor="middle">1</text>
+</g></svg><figcaption>A 10. feladat hálója. Az első rejtett réteg és a g-neuronokba futó súlyok azonosak a 9. feladattal; új a g-réteg ReLU-aktivációja és a kétneuronos softmax-kimenet (Cica, Kutya). A g₁→Kutya él súlya 7, a g₂→Cica élé 5.</figcaption></figure>
+<p>Az első rejtett réteg nem változott, ezért az eredményét átvesszük a 9. feladatból: h₁ = 13, h₂ = 0, h₃ = 6. A g-neuronok potenciálja is ugyanaz, hiszen a bejövő súlyok és a torzítás nem változtak: a(g₁) = −8, a(g₂) = 14. Csak az aktivációs függvény új.</p>
+<p><strong>(a) A 2. rejtett réteg új kimenetei.</strong> A küszöbfüggvény helyett most ReLU dolgozik:</p>
+<ul>
+<li>g₁ = ReLU(−8) = <strong>0</strong></li>
+<li>g₂ = ReLU(14) = <strong>14</strong></li>
+</ul>
+<p>A g₂ kimenete 1 helyett 14 lett: a ReLU megtartja a pozitív potenciál nagyságát, a küszöbfüggvény nem.</p>
+<p><strong>(b) A háló kimenetei.</strong> Először a két kimeneti neuron potenciálját számoljuk ki. Ezeket gyakran <em>logitnak</em> hívják:</p>
+<ul>
+<li>z<sub>Cica</sub> = 5·g₁ + 5·g₂ = 5·0 + 5·14 = <strong>70</strong></li>
+<li>z<sub>Kutya</sub> = 7·g₁ + 1·g₂ = 7·0 + 1·14 = <strong>14</strong></li>
+</ul>
+<p>A softmax mindegyik potenciálból az e<sup>z</sup> értéket veszi, és elosztja az összes e<sup>z</sup> összegével. Így a kimenetek pozitívak, és összegük pontosan 1:</p>
+<p class="u-formula">P(Cica) = e<sup>70</sup> / (e<sup>70</sup> + e<sup>14</sup>) = 1 / (1 + e<sup>−56</sup>) ≈ 1<br>P(Kutya) = e<sup>14</sup> / (e<sup>70</sup> + e<sup>14</sup>) = 1 / (1 + e<sup>56</sup>) ≈ 4,8 · 10<sup>−25</sup> ≈ 0</p>
+<p>A feladat szerint „elég képlettel”: a két tört a teljes válasz. A második alakot úgy kapjuk, hogy a számlálót és a nevezőt is elosztjuk e<sup>70</sup>-nel, illetve e<sup>14</sup>-nel. Ebből látszik, hogy csak a két potenciál különbsége számít, ami itt 56.</p>
+<p><strong>(c) Mit ad eredményül a hálózat, és miért?</strong> A háló a <strong>Cica</strong> osztályt adja. A softmax a legnagyobb potenciálhoz rendeli a legnagyobb valószínűséget, és a Cica potenciálja (70) jóval nagyobb, mint a Kutyáé (14). A különbség olyan nagy (56), hogy a Cica valószínűsége gyakorlatilag 1, a Kutyáé gyakorlatilag 0: a háló teljesen „biztos” a döntésében.</p>
+<aside class="u-add" id="add-softmax-miert"><h3>Kiegészítés · Miért nem elég a nagyobb potenciál?</h3><p>Az osztályt a potenciálokból is ki lehetne olvasni: a nagyobb nyer. A softmax azért hasznos, mert a nyers számokat összevethető <em>valószínűségekké</em> alakítja. Ha a két potenciál 3 és 2 lenne, a softmax 0,73 és 0,27 valószínűséget adna: a háló a Cica felé hajlik, de bizonytalan. A 70 és a 14 esetén a válasz egyértelmű. A softmax ugyanakkor soha nem változtat a sorrenden; a legnagyobb potenciálú osztály a legvalószínűbb. Ezért igaz az 1. feladat (i) állítása: a softmax a többosztályos osztályozás kimeneti függvénye. Lásd: <a class="xref" href="06-neuralis-halozatok.html#aktivacio">6. fejezet, softmax</a>.</p></aside>
+<p class="u-key">Két buktató: a g-réteg potenciálját újra kell számolni, és nem a 9. feladat 0/1-es küszöbkimenetével továbbmenni (azzal 5 és 1 jönne ki); a softmaxhoz pedig mindkét kimenet közös nevezője kell, nem két külön szigmoid.</p>
+</section>
+
+<!-- 12 · FUZZY -->
+<section id="fuzzy" class="chapter-section"><span class="section-index">12 / 11. FELADAT · 10 PONT</span>
+<h2>Fuzzy szimuláció: leolvasni, minimumot venni, súlypontot számolni.</h2>
+<figure class="u-quote"><blockquote><p>„Adottak az alábbi fuzzy változók, tagsági függvényeik, és a fuzzy szabályok. 1. HA HŐM=Nagyon alacsony ÉS PÁRA=Nagyon nedves AKKOR SEBESSÉG Nagyon alacsony 2. HA HŐM=Alacsony ÉS PÁRA=Közepes AKKOR SEBESSÉG Alacsony 3. HA HŐM=Közepes ÉS PÁRA=Közepes AKKOR SEBESSÉG Közepes 4. HA HŐM=Magas ÉS PÁRA=Száraz AKKOR SEBESSÉG Magas 5. HA HŐM=Nagyon magas ÉS PÁRA=Száraz AKKOR SEBESSÉG Nagyon magas”</p></blockquote><figcaption>Zh (2026. 12. 05.), 11. feladat, 13–14. oldal, 10 pont. A szabályok, a grafikonok és a bemenet (HŐM = 23, PÁRA = 38) azonosak a minta-zh 7. feladatával.</figcaption></figure>
+<p>A feladatlap a három változó tagsági függvényeit grafikonon adja meg. Mindegyik görbe háromszög; a két szélső a tengely végén váll alakú. A grafikonok helyett itt a töréspontjaik állnak, az <a class="xref" href="05-prolog-es-fuzzy.html#zh-toresek">5. fejezet</a> leolvasása szerint. A fényképen a SEBESSÉG grafikonja ferdén látszik, mert a lap meghajlott; a háromszögek valójában szimmetrikusak, a csúcsuk a talpak felezőpontjában van, ahogy a minta-zh nyomtatott lapján is.</p>
+<div class="u-table-wrap"><table class="u-table" id="z26-fuzzy-torespontok"><caption>A tagsági függvények (bal talp, csúcs, jobb talp). Ahol a csúcs a tengely végén van, ott a görbe váll.</caption>
+<thead><tr><th>Nyelvi érték</th><th>HŐM (°C)</th><th>PÁRA (%)</th><th>SEBESSÉG (%)</th></tr></thead><tbody>
+<tr><td>1. Nagyon alacsony / Nagyon száraz</td><td>0, 0, 10</td><td>0, 0, 20</td><td>0, 10, 20</td></tr>
+<tr><td>2. Alacsony / Száraz</td><td>5, 10, 20</td><td>10, 25, 40</td><td>20, 30, 40</td></tr>
+<tr><td>3. Közepes</td><td>15, 20, 25</td><td>30, 50, 70</td><td>40, 50, 60</td></tr>
+<tr><td>4. Magas / Nedves</td><td>20, 30, 35</td><td>60, 75, 90</td><td>60, 70, 80</td></tr>
+<tr><td>5. Nagyon magas / Nagyon nedves</td><td>30, 40, 40</td><td>80, 100, 100</td><td>80, 90, 100</td></tr>
+</tbody></table></div>
+<p>Egy háromszög felfutó oldalán a tagsági fok (x − bal talp) / (csúcs − bal talp), a lefutó oldalán (jobb talp − x) / (jobb talp − csúcs). A szimuláció négy lépése: leolvasás (fuzzifikálás), a szabályok kiértékelése, a kimeneti halmazok levágása és egyesítése, végül a súlypont (defuzzifikálás).</p>
+<p><strong>(a) A tagsági értékek.</strong> HŐM = 23 két görbét metsz:</p>
+<ul>
+<li>Közepes (15, 20, 25), a lefutó oldalon: (25 − 23) / (25 − 20) = 2 / 5 = <strong>0,4</strong>;</li>
+<li>Magas (20, 30, 35), a felfutó oldalon: (23 − 20) / (30 − 20) = 3 / 10 = <strong>0,3</strong>;</li>
+<li>a többi 0 (az Alacsony 20-nál véget ér, a Nagyon magas 30-nál kezdődik).</li>
+</ul>
+<p>PÁRA = 38 szintén két görbét metsz:</p>
+<ul>
+<li>Száraz (10, 25, 40), a lefutó oldalon: (40 − 38) / (40 − 25) = 2 / 15 ≈ <strong>0,13</strong>;</li>
+<li>Közepes (30, 50, 70), a felfutó oldalon: (38 − 30) / (50 − 30) = 8 / 20 = <strong>0,4</strong>;</li>
+<li>a többi 0.</li>
+</ul>
+<p>Az ábrán ezt úgy jelöld, hogy a 23-nál és a 38-nál függőleges vonalat húzol, és a metszéspontoknál a tengelyre vetíted az értéket.</p>
+<p><strong>(b) A szabályok értékei.</strong> Az ÉS-kapcsolat értéke a két tagsági fok <strong>minimuma</strong>: egy lánc olyan erős, mint a leggyengébb szeme.</p>
+<ol>
+<li>min(HŐM NA = 0; PÁRA NN = 0) = <strong>0</strong></li>
+<li>min(HŐM A = 0; PÁRA K = 0,4) = <strong>0</strong></li>
+<li>min(HŐM K = 0,4; PÁRA K = 0,4) = <strong>0,4</strong> → SEBESSÉG Közepes</li>
+<li>min(HŐM M = 0,3; PÁRA Sz = 0,13) = <strong>0,13</strong> → SEBESSÉG Magas</li>
+<li>min(HŐM NM = 0; PÁRA Sz = 0,13) = <strong>0</strong></li>
+</ol>
+<p><strong>(c) A szimulált eredmény és a súlypont.</strong> Minden aktív szabály a saját kimeneti halmazát a szabály értékénél levágja. A Közepes háromszöget 0,4-nél, a Magasat 0,13-nál vágjuk le, és a két levágott alakzatot egyesítjük (maximum). Ezt kell a SEBESSÉG grafikonjára rajzolni.</p>
+<figure class="u-plot u-plot-wide" id="z26-fuzzy-kimenet"><svg viewBox="0 0 580 215" role="img" aria-labelledby="z26-fk-t"><title id="z26-fk-t">A SEBESSÉG öt háromszöge vékony vonallal; a Közepes háromszög 0,4-nél, a Magas 0,13-nál levágva, kitöltve. A súlypont 55,6-nál, szaggatott függőleges vonallal jelölve.</title>
+<g class="u-axis"><path d="M40 170H545M40 170V22"/><text x="34" y="174" text-anchor="end" class="u-svg-small">0</text><text x="34" y="34" text-anchor="end" class="u-svg-small">1</text><text x="34" y="118" text-anchor="end" class="u-svg-small">0,4</text>
+<text x="40" y="188" text-anchor="middle" class="u-svg-small">0</text><text x="140" y="188" text-anchor="middle" class="u-svg-small">20</text><text x="240" y="188" text-anchor="middle" class="u-svg-small">40</text><text x="340" y="188" text-anchor="middle" class="u-svg-small">60</text><text x="440" y="188" text-anchor="middle" class="u-svg-small">80</text><text x="540" y="188" text-anchor="middle" class="u-svg-small">100</text><text x="290" y="206" text-anchor="middle" class="u-svg-small">SEBESSÉG (%)</text></g>
+<path class="u-grid" d="M40 114H545M40 151.3H545"/>
+<polyline class="u-curve u-thin" points="40,170 90,30 140,170 190,30 240,170 290,30 340,170 390,30 440,170 490,30 540,170"/>
+<polygon class="u-area" points="240,170 260,114 320,114 340,170"/>
+<polygon class="u-area" points="340,170 346.7,151.3 433.3,151.3 440,170"/>
+<path class="u-edge u-edge-neg" d="M318 170V40"/><text x="322" y="50" class="u-svg-small">súlypont ≈ 55,6</text>
+<text x="270" y="106" text-anchor="middle" class="u-svg-small">Közepes, 0,4</text><text x="390" y="145" text-anchor="middle" class="u-svg-small">Magas, 0,13</text>
+</svg><figcaption>A szimulált kimenet: a Közepes háromszög 0,4-nél, a Magas 0,13-nál levágva. A két levágott alakzat nem fedi egymást; az egyesítésük súlypontja ≈ 55,6%.</figcaption></figure>
+<p>A <a class="xref" href="05-prolog-es-fuzzy.html#defuzz-modszerek">súlypont</a> kiszámításához egy kényelmes képlet tartozik. A SEBESSÉG háromszögei 20 egység széles talpúak és nem fedik át egymást. Egy ilyen háromszöget h magasságban levágva szimmetrikus trapéz marad, amelynek területe <strong>10 · h · (2 − h)</strong>, a közepe pedig a háromszög csúcsa. A súlypont ezért a csúcsok területtel súlyozott átlaga:</p>
+<ul>
+<li>Közepes, h = 0,4: terület 10 · 0,4 · 1,6 = 6,4, közepe 50;</li>
+<li>Magas, h = 2/15 ≈ 0,133: terület 10 · 0,133 · 1,867 ≈ 2,49, közepe 70.</li>
+</ul>
+<p class="u-formula">súlypont = (6,4 · 50 + 2,49 · 70) / (6,4 + 2,49) ≈ 494,2 / 8,89 ≈ <strong>55,6%</strong></p>
+<p>A feladat „közelítő eredményt” kér. Egy gyors közelítés a csúcsok szabályértékkel súlyozott átlaga: (0,4 · 50 + 0,13 · 70) / 0,53 ≈ 55. Mindkét érték elfogadható, ha a menet látszik. Józan ész szerinti ellenőrzés: a súlypont az 50 és a 70 között van, közelebb az 50-hez, mert a Közepes halmaz sokkal erősebben aktív.</p>
+<p><strong>(d) Egy új, pozitív értékű szabály.</strong> Egy szabály akkor pozitív, ha mindkét feltétele pozitív. HŐM = 23 mellett csak a Közepes (0,4) és a Magas (0,3), PÁRA = 38 mellett csak a Száraz (0,13) és a Közepes (0,4) pozitív. A négy lehetséges párból kettő már szabály (Közepes–Közepes, Magas–Száraz). A két új lehetőség:</p>
+<div class="u-table-wrap"><table class="u-table" id="z26-uj-szabalyok"><caption>Új szabályok, amelyek HŐM = 23, PÁRA = 38 mellett pozitívak, és hatásuk a súlypontra.</caption>
+<thead><tr><th>Új szabály</th><th>Értéke</th><th>Új súlypont</th><th>Hatás</th></tr></thead><tbody>
+<tr><td>HA HŐM = Magas ÉS PÁRA = Közepes AKKOR SEBESSÉG = Magas</td><td>min(0,3; 0,4) = 0,3</td><td>≈ 58,9%</td><td>növeli</td></tr>
+<tr><td>HA HŐM = Közepes ÉS PÁRA = Száraz AKKOR SEBESSÉG = Alacsony</td><td>min(0,4; 0,13) = 0,13</td><td>≈ 50,0%</td><td>csökkenti</td></tr>
+<tr><td>HA HŐM = Közepes ÉS PÁRA = Száraz AKKOR SEBESSÉG = Magas</td><td>min(0,4; 0,13) = 0,13</td><td>55,6%</td><td>nem változtat</td></tr>
+</tbody></table></div>
+<p>A feladatlapra egyetlen szabály kell az értékével. Egy jó válasz: <strong>HA HŐM = Magas ÉS PÁRA = Közepes AKKOR SEBESSÉG = Magas, értéke min(0,3; 0,4) = 0,3.</strong></p>
+<p><strong>(e) Hogyan hat a c) pont eredményére?</strong> A fenti szabállyal: <strong>növeli</strong>. A Magas kimeneti halmaz eddig csak 0,13-mal volt aktív, most 0,3-mal. Egy kimeneti halmazhoz több szabály is tartozhat; ilyenkor a legerősebb (a maximum) számít. A levágott Magas trapéz területe 10 · 0,3 · 1,7 = 5,1-re nő, és a súlypont a 70 felé mozdul:</p>
+<p class="u-formula">(6,4 · 50 + 5,1 · 70) / (6,4 + 5,1) = 677 / 11,5 ≈ <strong>58,9%</strong></p>
+<p class="u-key">Az (e) szabálya: egy új szabály csak akkor változtat, ha egy kimeneti halmazt az eddiginél erősebben aktivál, vagy újat kapcsol be. A súlypont arra mozdul, amerre az a halmaz a jelenlegi súlyponthoz képest van. Ezért fontos, hogy a (d) válaszod és az (e) válaszod összeilljen.</p>
+<p>Ugyanez a szabálybázis öt új bemenettel: <a class="xref" href="11-zh-gyakorlo.html#gyak-fuzzy-uj">11. fejezet, gyakorlás</a>. A három (e)-eset részletes összevetése: <a class="xref" href="05-prolog-es-fuzzy.html#zh-uj-szabalyok">5. fejezet</a>.</p>
+</section>
+
+<!-- 13 · DÖNTÉSI TÁBLÁZAT -->
+<section id="dontes" class="chapter-section"><span class="section-index">13 / DÖNTÉSI TÁBLÁZAT</span>
+<h2>Ha a feladatban ez áll, ezt csináld.</h2>
+<p>A két zh együtt kilenc feladattípust mutat. A táblázat mindegyikhez összefoglalja a menetet, a leggyakoribb hibát és azt, amit érdemes leírni. Az új típusok (előreláncolás a gyakorlatban, küszöb és lineáris kimenet, softmax) kiemelve.</p>
+<div class="u-table-wrap"><table class="u-table u-decide" id="z26-dontesi-tabla"><caption>A 2025-ös és a 2026-os zh feladattípusai: menet, tipikus hiba és leírandó konvenció.</caption>
+<thead><tr><th>Ha a feladatban…</th><th>A menet</th><th>Tipikus hiba</th><th>Írd le!</th></tr></thead><tbody>
+<tr><td>„Melyik állítás igaz és melyik hamis?”</td><td>Keresd az abszolút szót és a felcserélt fogalompárt.</td><td>A „csak”, „nem befolyásolja” átsiklása.</td><td>–</td></tr>
+<tr><td>„Ismertesse … ábrával”</td><td>Ábra, aztán a működés lépésenként, végül egy kis példa.</td><td>Hiányzó nyílirány, a megállás feltétele.</td><td>Az ábra elemeinek szerepét.</td></tr>
+<tr class="u-row-hit"><td>„előreláncoló következtetéssel indokolja”</td><td>T₀, aztán körönként: illeszkedő szabályok, elsül, új tény, T<sub>i</sub>.</td><td>Egy szabályt kétszer elsütni; a nem használt szabálynak sorszámot adni.</td><td>A konfliktusfeloldás elvét; a ki nem sült szabályt „–”-szel.</td></tr>
+<tr><td>„propozíciós logika … rezolúcióval”</td><td>a) betűk, b) KNF, c) a tétel tagadva, d) NIL, e) mondat.</td><td>A tagadott implikáció egy klózba írva.</td><td>Melyik klózpárt rezolválod.</td></tr>
+<tr><td>„predikátumlogika”</td><td>Ugyanaz predikátumokkal, ∀ elhagyva, helyettesítésekkel.</td><td>A változók összekeverése két klóz között.</td><td>Minden helyettesítést (x ← Arnold).</td></tr>
+<tr><td>„mélységben először”</td><td>Gyerekek ABC-ben a front elejére, belépés az első elembe.</td><td>A gyerekeket a front végére tenni (az a szélességi).</td><td>Célteszt belelépéskor, indexelés.</td></tr>
+<tr><td>„A* algoritmus”</td><td>f = g + h, front f szerint, döntetlennél ABC.</td><td>A célt már felvételkor elfogadni.</td><td>Célteszt belelépéskor; ha h túlbecsül, jelezd.</td></tr>
+<tr><td>kromoszóma, fitnesz, elitizmus</td><td>Táblázat: egyed, bitek, energia, fitnesz; minden új egyed új sor.</td><td>A túlsúlyos egyed fényerejét fitnesznek venni.</td><td>Túlsúly → 0; melyik halmazból az elit.</td></tr>
+<tr class="u-row-hit"><td>háló több aktivációs függvénnyel</td><td>Rétegenként: szorzatösszeg + torzítás, aztán a réteg saját f-je.</td><td>A potenciállal számolni tovább; a küszöb és a lineáris hatását a pozitív potenciálra elfelejteni.</td><td>Kétértelmű élcímke olvasatát.</td></tr>
+<tr class="u-row-hit"><td>„Softmax”, több kimenet</td><td>Logitok, aztán e<sup>z</sup> / Σ e<sup>z</sup>; a legnagyobb nyer.</td><td>A régi (küszöb) kimenettel továbbszámolni; közös nevező nélkül.</td><td>A két törtet; a döntést és az okát.</td></tr>
+<tr><td>fuzzy változók, „súlypont”</td><td>Leolvasás, ÉS = min, levágás, egyesítés, súlypont.</td><td>ÉS-hez maximumot venni; (d) és (e) összeférhetetlen.</td><td>A leolvasott értékeket és a képletet.</td></tr>
+</tbody></table></div>
+<p class="u-simple"><strong>Egyszerűen mondva</strong>A gyakorlati rész receptekből áll. Ha egy recept minden lépését leírod, a részpontok akkor is járnak, ha egy számot elszámolsz. Ahol egy lépés konvención múlik, egy mondatban írd le, melyiket követed.</p>
+</section>
+
+<!-- FOGALOMKÁRTYÁK -->
+<section id="fogalmak" class="chapter-section"><span class="section-index">FOGALOMKÁRTYÁK</span>
+<h2>Az új feladatok szavai egy helyen.</h2>
+<p>Ezek a kifejezések a 2026-os zh új feladataiban szerepelnek. A minta-zh szavait a <a class="xref" href="11-zh-gyakorlo.html#fogalmak">11. fejezet fogalomkártyái</a> gyűjtik össze.</p>
+<dl class="u-cards">
+<div><dt>Kezdeti ténybázis (T₀)</dt><dd>Az előreláncolás indulásakor ismert tények halmaza; minden elsült szabály egy új ténnyel bővíti (T₁, T₂, …).</dd></div>
+<div><dt>Konfliktushalmaz</dt><dd>Az egy körben alkalmazható szabályok halmaza. A konfliktusfeloldás választ közülük egyet, például a legkisebb sorszámút.</dd></div>
+<div><dt>Végső ténybázis (T<sub>utolsó</sub>)</dt><dd>A ténybázis, amikor már egyetlen szabály sem alkalmazható; a kezdeti tények és az összes levezetett tény.</dd></div>
+<div><dt>A tétel KNF-ben</dt><dd>A bizonyítandó állítás tagadása KNF-alakban; a rezolúcióhoz ez kerül a premisszák mellé (például m → e helyett m és ¬e).</dd></div>
+<div><dt>Egyesítés (unifikáció)</dt><dd>Predikátumlogikai rezolúciónál a változók helyettesítése úgy, hogy két ellentett literál azonossá váljon (y ← Arnold).</dd></div>
+<div><dt>Küszöbfüggvény</dt><dd>Aktivációs függvény, amely 1-et ad, ha a potenciál eléri a küszöböt (itt 0-t), különben 0-t; a pozitív potenciál nagysága elvész.</dd></div>
+<div><dt>Lineáris aktiváció (α)</dt><dd>f(a) = α · a. Az α = 2 a potenciált kétszerezi, ezért a kimenet akkor is eltér a potenciáltól, ha az pozitív.</dd></div>
+<div><dt>Logit</dt><dd>Egy kimeneti neuron potenciálja a softmax előtt (z). A softmax a logitok különbségeiből számol valószínűséget.</dd></div>
+<div><dt>Softmax</dt><dd>Kimeneti függvény többosztályos osztályozáshoz: P<sub>i</sub> = e<sup>z<sub>i</sub></sup> / Σ e<sup>z<sub>j</sub></sup>. A kimenetek pozitívak, összegük 1, a legnagyobb logit nyer.</dd></div>
+<div><dt>Túlbecslő heurisztika</dt><dd>Olyan h(n), amely valahol nagyobb a valódi hátralévő költségnél (itt h(W) = 4 &gt; 2). Vele az A* nem garantál optimális utat.</dd></div>
+</dl>
+</section>
+
+<!-- KVÍZ -->
+<section id="kviz" class="chapter-section"><span class="section-index">KVÍZ · SZABADON VÁLASZTHATÓ</span>
+<h2>Ellenőrizd magad.</h2>
+<p>A kvíz kihagyható, az eredménye semmit sem zár le. A kérdések a 2026-os zh új lépéseire kérdeznek rá. Az eredményt csak a böngésződ tárolja. Minden kérdésnél kérhetsz tippet.</p>
+<details class="u-quiz-wrap" id="kviz-lenyilo"><summary>Kvíz megnyitása · 10 kérdés</summary>
+<form class="u-quiz" id="kviz-urlap">
+<fieldset data-helyes="b"><legend>1. Mit vesz figyelembe az A* a front rendezésekor?</legend>
+<label><input type="radio" name="k1" value="a"> Csak az eddig megtett út költségét, g(n)-t</label>
+<label><input type="radio" name="k1" value="b"> Az eddigi költség és a becsült hátralévő költség összegét, g(n) + h(n)-t</label>
+<label><input type="radio" name="k1" value="c"> Csak a becsült hátralévő költséget, h(n)-t</label>
+<details class="u-hint"><summary>Tipp</summary><p>Melyik eljárás az, amelyik csak g-t, és melyik, amelyik csak h-t néz?</p></details>
+<p class="u-feedback" data-magyarazat="f(n) = g(n) + h(n). Csak g: egyenletes költségű keresés; csak h: mohó legjobb-első keresés. Ezért hamis az 1(a) állítás."></p></fieldset>
+<fieldset data-helyes="c"><legend>2. A fűtéses feladatban miért nem sül el az R4 („Ha nyitva van az ablak, kikapcsolja a fűtést”)?</legend>
+<label><input type="radio" name="k2" value="a"> Mert az R3 már elsült, és az ellentmondana neki</label>
+<label><input type="radio" name="k2" value="b"> Mert a konfliktusfeloldás mindig az alacsonyabb sorszámút választja</label>
+<label><input type="radio" name="k2" value="c"> Mert a feltétele hamis: a ténybázisban az áll, hogy az ablak nincs nyitva</label>
+<details class="u-hint"><summary>Tipp</summary><p>Mikor kerül egy szabály egyáltalán a konfliktushalmazba?</p></details>
+<p class="u-feedback" data-magyarazat="Egy szabály csak akkor alkalmazható, ha a feltétele teljesül a ténybázisban. Az „ablak nyitva” nem tény, ezért az R4 egyik körben sem kerül a konfliktushalmazba; a (c) kérdésre R₄ = –."></p></fieldset>
+<fieldset data-helyes="a"><legend>3. Hány körben bővül a ténybázis a fűtéses feladatban?</legend>
+<label><input type="radio" name="k3" value="a"> Háromban: világítás, aktív, fűtés be</label>
+<label><input type="radio" name="k3" value="b"> Négyben: minden szabály egyszer elsül</label>
+<label><input type="radio" name="k3" value="c"> Egyben: a fűtés közvetlenül a tényekből következik</label>
+<details class="u-hint"><summary>Tipp</summary><p>Az R3-hoz kell az „aktív”, az „aktív”-hoz a „világítás”.</p></details>
+<p class="u-feedback" data-magyarazat="R1 → világítás, R2 → aktív, R3 → fűtés be; a negyedik körben nincs alkalmazható szabály, a folyamat megáll."></p></fieldset>
+<fieldset data-helyes="b"><legend>4. Az 5. feladatban mi a tétel (m → e) tagadásának KNF-je?</legend>
+<label><input type="radio" name="k4" value="a"> ¬m ∨ ¬e</label>
+<label><input type="radio" name="k4" value="b"> m és ¬e, két külön klóz</label>
+<label><input type="radio" name="k4" value="c"> ¬m ∨ e</label>
+<details class="u-hint"><summary>Tipp</summary><p>¬(¬m ∨ e) – mit csinál a De Morgan-azonosság egy VAGY tagadásával?</p></details>
+<p class="u-feedback" data-magyarazat="¬(m → e) = ¬(¬m ∨ e) = m ∧ ¬e. A ¬m ∨ e maga a tétel, a ¬m ∨ ¬e a tipikus elírás."></p></fieldset>
+<fieldset data-helyes="c"><legend>5. A 6. feladatban melyik helyettesítés kell az első lépéshez: ¬Tájékozott(Arnold) + ¬Jegyzetel(y) ∨ Tájékozott(y)?</legend>
+<label><input type="radio" name="k5" value="a"> Arnold ← y</label>
+<label><input type="radio" name="k5" value="b"> Nincs szükség helyettesítésre</label>
+<label><input type="radio" name="k5" value="c"> y ← Arnold</label>
+<details class="u-hint"><summary>Tipp</summary><p>Konstanst nem írunk át; a változó kap értéket.</p></details>
+<p class="u-feedback" data-magyarazat="A változó (y) helyére kerül a konstans (Arnold). Az eredmény ¬Jegyzetel(Arnold)."></p></fieldset>
+<fieldset data-helyes="a"><legend>6. A 9. feladatban a g₂ potenciálja 14. Mi a kimenete?</legend>
+<label><input type="radio" name="k6" value="a"> 1, mert a második rejtett réteg küszöbfüggvényt használ</label>
+<label><input type="radio" name="k6" value="b"> 14, mert pozitív</label>
+<label><input type="radio" name="k6" value="c"> 28, mert α = 2</label>
+<details class="u-hint"><summary>Tipp</summary><p>Melyik réteghez melyik aktivációs függvény tartozik?</p></details>
+<p class="u-feedback" data-magyarazat="A g-réteg küszöbfüggvénye 0 fölött 1-et ad. A 14 a ReLU-é lenne (ez jön ki a 10. feladatban), a kétszerezés csak a kimeneti neuronra vonatkozik."></p></fieldset>
+<fieldset data-helyes="b"><legend>7. Hány neuronnál tér el a potenciál a kimenettől a 9. feladat hálójában?</legend>
+<label><input type="radio" name="k7" value="a"> Kettőnél: ahol a potenciál negatív</label>
+<label><input type="radio" name="k7" value="b"> Négynél: h₂, g₁, g₂ és y</label>
+<label><input type="radio" name="k7" value="c"> Mindegyik rejtett és kimeneti neuronnál</label>
+<details class="u-hint"><summary>Tipp</summary><p>A küszöbfüggvény és a lineáris függvény a pozitív potenciállal mit csinál?</p></details>
+<p class="u-feedback" data-magyarazat="h₂: −7 → 0, g₁: −8 → 0, g₂: 14 → 1, y: 2 → 4. A h₁ (13) és a h₃ (6) pozitív, ott a ReLU nem változtat."></p></fieldset>
+<fieldset data-helyes="c"><legend>8. A 10. feladatban a logitok 70 (Cica) és 14 (Kutya). Mekkora P(Cica)?</legend>
+<label><input type="radio" name="k8" value="a"> 70 / 84 ≈ 0,83</label>
+<label><input type="radio" name="k8" value="b"> 0,5, mert két osztály van</label>
+<label><input type="radio" name="k8" value="c"> e⁷⁰ / (e⁷⁰ + e¹⁴) ≈ 1</label>
+<details class="u-hint"><summary>Tipp</summary><p>A softmax az exponenciálisokat osztja el, nem a logitokat.</p></details>
+<p class="u-feedback" data-magyarazat="P(Cica) = e⁷⁰ / (e⁷⁰ + e¹⁴) = 1 / (1 + e⁻⁵⁶) ≈ 1. Az egyszerű arány (70/84) nem softmax."></p></fieldset>
+<fieldset data-helyes="a"><legend>9. Miért nem kell tudni a g₁ → y él súlyát a 9. feladat kimenetéhez?</legend>
+<label><input type="radio" name="k9" value="a"> Mert a g₁ kimenete 0, így a szorzat 0</label>
+<label><input type="radio" name="k9" value="b"> Mert a lineáris kimenet figyelmen kívül hagyja a súlyokat</label>
+<label><input type="radio" name="k9" value="c"> Mert a torzítás −20 kioltja</label>
+<details class="u-hint"><summary>Tipp</summary><p>Mennyi a g₁ kimenete a küszöb után?</p></details>
+<p class="u-feedback" data-magyarazat="a(g₁) = −8 &lt; 0, a küszöb utáni kimenet 0. Bármekkora súllyal szorozva 0, ezért a(y) = 2 · 1 = 2, y = 4."></p></fieldset>
+<fieldset data-helyes="b"><legend>10. A fuzzy feladatban egy új szabály a Magas halmazt 0,3-mal aktiválja (eddig 0,13). Mi történik a súlyponttal?</legend>
+<label><input type="radio" name="k10" value="a"> Csökken, mert több szabály aktív</label>
+<label><input type="radio" name="k10" value="b"> Nő, mert a 70-es csúcsú halmaz erősebb lesz</label>
+<label><input type="radio" name="k10" value="c"> Nem változik, mert a Magas halmaz már aktív volt</label>
+<details class="u-hint"><summary>Tipp</summary><p>Egy halmazhoz több szabály is tartozhat; melyik értéke számít?</p></details>
+<p class="u-feedback" data-magyarazat="A halmaz a legerősebb szabály szerint (maximum) aktív, tehát 0,3-mal. A 70-es csúcs a 55,6-os súlyponttól jobbra van, ezért a súlypont ≈ 58,9-re nő."></p></fieldset>
+<div class="u-controls"><button type="submit">Válaszok ellenőrzése</button> <button type="reset" class="u-ghost">Újrakezdés</button></div>
+<p class="u-out" id="kviz-eredmeny" role="status" aria-live="polite"></p>
+</form>
+<p class="u-nojs-only">Az ellenőrzéshez JavaScript szükséges. A helyes válaszok: 1b, 2c, 3a, 4b, 5c, 6a, 7b, 8c, 9a, 10b.</p>
+</details>
+</section>
+
+<!-- ÖSSZEGZÉS -->
+<section id="osszegzes" class="chapter-section"><span class="section-index">ÖSSZEFOGLALÓ</span>
+<h2>Amit most már tudsz.</h2>
+<p>A 2026. december 5-i zh tizenegy feladata a minta-zh-ra épül. Az elméleti rész (30 pont) változatlan szerkezetű: tizenöt igaz–hamis állítás, köztük két új (az A* nem csak a megtett utat nézi; a softmax többosztályos osztályozásra való), valamint a szakértőrendszer ábrája az előreláncolással és a mesterséges neuron ábrája.</p>
+<p>A gyakorlati rész (70 pont) nyolc receptet kér. Az előreláncolásnál körönként felírjuk az illeszkedő szabályokat, az elsülő szabályt és az új ténybázist; a fűtés három lépésben bekapcsol, az R4 nem sül el. A propozíciós rezolúciónál a tétel tagadása két klóz (m, ¬e), és négy lépésben NIL jön ki; a predikátumlogikainál a változókat helyettesítéssel kötjük Arnoldhoz. A keresésnél a mélységi 34-es, az A* 18-as utat talál, a túlbecslő h(W) miatt nem az optimális 17-est. A genetikus algoritmusban a túlsúlyos C₃ fitnesze 0, az elit C₄, C₆, C₁. A hálóknál rétegenként a saját aktivációs függvény dolgozik: a küszöbös hálónak 4 a kimenete, a softmaxos a Cicát választja gyakorlatilag 1 valószínűséggel. A fuzzy szimuláció súlypontja ≈ 55,6%.</p>
+<p>Ahol a feladat egy konvenciót nem rögzít, írd le, melyiket követed: célteszt belelépéskor, túlsúly → 0 fitnesz, a kétértelmű élcímke olvasata. Egy mondatos megjegyzés mutatja meg, hogy érted is, amit csinálsz.</p>
+<div class="u-links">
+<a href="11-zh-gyakorlo.html"><small>← Előző fejezet</small>11 · Zárthelyi-gyakorló. A 2025-ös minta-zh, változatgenerátor, önértékelő pontlap és sok új gyakorló feladat.</a>
+<a href="../fogalomtar.html"><small>Ismétléshez →</small>Fogalomtár és kereső. A kurzus összes fogalma egy helyen, magyarul és angolul, kereshetően.</a>
+<a href="../index.html"><small>Vissza →</small>Kezdőlap és fejezetlista. A teljes tanulási út, az előadásfelvételek és az eredeti oktatói anyagok.</a>
+</div>
+</section>
+
+<!-- FORRÁSOK -->
+<section id="forrasok" class="chapter-section"><span class="section-index">FORRÁSOK ÉS PONTOSÍTÁSOK</span>
+<h2>Honnan tudjuk?</h2>
+<p>A fejezet a 2026. december 5-i zárthelyi dolgozat (14 oldal) mind a tizenegy feladatát dolgozza fel, a feladatlapról készült hét fénykép alapján. Az idézetek szó szerint a feladatlapról származnak, az eredeti helyesírással. A két hálót és a gráfot újrarajzoltuk, és a szövegben megadtuk minden adatukat. A gráf a <a class="xref" href="09-neminformalt-kereses.html#zh">9–10. fejezet tesztelt modelljéből</a> (<code>assets/js/search.js</code>) készült, a keresőfákat és a fronttáblázatokat ugyanez a modell számolja; a fuzzy töréspontjait az <a class="xref" href="05-prolog-es-fuzzy.html#zh-toresek">5. fejezet leolvasásából</a> vettük át, és a fényképpel összevetve azonosnak találtuk.</p>
+<p>Egy „Kiigazítás” doboz a 7. feladat két hibáját jelzi (a nem létező H csomópont és a túlbecslő h(W)). Két „Kiegészítés” doboz rögzíti a 9. feladat fényképének olvasatát (a g₁ → y él olvashatatlan, de a választ nem befolyásolja) és a softmax szerepét. A feladatlap 2. feladatában „Ismerte” áll „Ismertesse” helyett; ezt az idézet alatt jeleztük.</p>
+<p>Saját anyag, nem a feladatlapról: a megoldások magyarázata, a fűtéses feladat jelölései és táblázata, a 6. feladat másik rezolúciós sorrendje, a h(W) = 2 becsléssel futtatott A*, a fuzzy (d)–(e) szabálytáblázata, a döntési táblázat, a fogalomkártyák és a kvíz. A számpéldákat (háló, softmax, genetikus algoritmus, fuzzy súlypont) a fejezet modelljein (<code>assets/js/zh.js</code>, <code>assets/js/search.js</code>) kívül egy tőle független Python-számolással is ellenőriztük; a két rezolúciós feladat következményét igazságtáblával is.</p>
+<ul class="u-sources">
+<li id="s-zh2026">Mesterséges intelligencia alapjai, zárthelyi dolgozat, 2026. december 5., 1–11. feladat (14 oldal), fényképek a <code>resources/zh</code> mappában.</li>
+<li id="s-mintazh26">Mesterséges intelligencia alapjai, minta-zárthelyi dolgozat, 2025. december 5.; kidolgozása a <a class="xref" href="11-zh-gyakorlo.html#forrasok">11. fejezetben</a>.</li>
+<li id="s-fejezetek26">A kurzus 1–10. fejezete, különösen a <a class="xref" href="02-tudasbazisok.html#forrasok">2.</a>, <a class="xref" href="04-formalis-logika.html#forrasok">4.</a>, <a class="xref" href="05-prolog-es-fuzzy.html#forrasok">5.</a>, <a class="xref" href="06-neuralis-halozatok.html#forrasok">6.</a>, <a class="xref" href="08-genetikus-algoritmusok.html#forrasok">8.</a>, <a class="xref" href="09-neminformalt-kereses.html#forrasok">9.</a> és <a class="xref" href="10-informalt-kereses.html#forrasok">10. fejezet</a> forrásai.</li>
+<li id="s-aima26">S. Russell, P. Norvig: <em>Artificial Intelligence: A Modern Approach</em>, 4. kiadás, Pearson, 2020: 3. fejezet (keresés, A*), 7–9. fejezet (logika, rezolúció).</li>
+<li id="s-goodfellow">I. Goodfellow, Y. Bengio, A. Courville: <em>Deep Learning</em>, MIT Press, 2016, 6.2.2.3. szakasz (softmax kimeneti egységek).</li>
+</ul>
+</section>
+</main>
+</div>
+<footer>MI-alapok / 12 · A 2026-os zh kidolgozva <a href="../index.html">Kezdőlap</a> <a href="../fogalomtar.html">Fogalomtár</a></footer>
+<a class="to-top" href="#top" aria-label="Vissza az oldal tetejére" title="Vissza az oldal tetejére"><span aria-hidden="true">↑</span></a>
+</body>
+</html>

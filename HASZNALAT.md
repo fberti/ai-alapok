@@ -26,6 +26,10 @@ A kilencedik fejezet: `fejezetek/09-neminformalt-kereses.html`.
 
 A tizedik fejezet: `fejezetek/10-informalt-kereses.html`.
 
+A tizenegyedik, gyakorló fejezet: `fejezetek/11-zh-gyakorlo.html`.
+
+A tizenkettedik fejezet, a 2026-os zh kidolgozása: `fejezetek/12-zh-2026.html`.
+
 A fogalomtár és kereső: `fogalomtar.html`. A kezdőlap keresőmezője is ide visz (`fogalomtar.html?q=…`).
 
 A kvízválaszokat minden fejezet külön tárolja.
@@ -55,15 +59,17 @@ A 9. és a 10. fejezet statikus ábráit (gráfok, keresőfák, fronttáblázato
 - `eszkozok/09-sablon.html` és `eszkozok/09-abrak.cjs` → `fejezetek/09-neminformalt-kereses.html`;
 - `eszkozok/10-sablon.html` és `eszkozok/10-abrak.cjs` → `fejezetek/10-informalt-kereses.html`;
 - `eszkozok/11-sablon.html` és `eszkozok/11-abrak.cjs` → `fejezetek/11-zh-gyakorlo.html` (a minta-zh gráfja és hálója, a gyakorló gráf keresőfái és táblázatai);
+- `eszkozok/12-sablon.html` és `eszkozok/12-abrak.cjs` → `fejezetek/12-zh-2026.html` (a 2026-os zh gráfja, mélységi és A*-keresőfája, fronttáblázatai és a lámpás generáció táblázatai);
 - `eszkozok/fogalomtar.cjs` → `fogalomtar.html` (a fejezetek fogalomkártyáiból és tartalomjegyzékéből).
 - `eszkozok/kodtippek.cjs` → a kódrészletek magyarázó tippjei (`eszkozok/kodtippek/*.json`).
 
-A két fejezet szövegét a sablonban kell szerkeszteni, nem a kész HTML-ben. A sablon `<!--@név-->` jelölői helyére a script a tesztelt `assets/js/search.js` modellből rajzolt SVG-ket és táblázatokat illeszti. Szerkesztés után a projekt gyökeréből:
+A generált fejezetek szövegét a sablonban kell szerkeszteni, nem a kész HTML-ben. A sablon `<!--@név-->` jelölői helyére a script a tesztelt `assets/js/search.js` modellből rajzolt SVG-ket és táblázatokat illeszti. Szerkesztés után a projekt gyökeréből:
 
 ```bash
 node eszkozok/09-abrak.cjs
 node eszkozok/10-abrak.cjs
 node eszkozok/11-abrak.cjs
+node eszkozok/12-abrak.cjs
 node eszkozok/kodtippek.cjs
 node eszkozok/fogalomtar.cjs
 ```
@@ -122,6 +128,6 @@ A `node_modules/` könyvtár nem kell a közzétett oldalhoz.
 
 ## Jelenlegi hatókör
 
-Mind a tíz fejezet elkészült, a fogalomtárral és keresővel együtt.
+Mind a tíz fejezet elkészült, a fogalomtárral és keresővel együtt, és két zh-fejezet egészíti ki őket: a 2025-ös minta-zh gyakorlója (11.) és a 2026. december 5-i zh kidolgozása (12.).
 
 A kurzus közzétételre kész. A tényleges közzététel külön döntés: a fenti lépéseket a tár tulajdonosa végzi el.

@@ -25,6 +25,7 @@ A forrás 307 oldalból áll.
 - [x] 10. mérföldkő: informált és lokális keresés.
 - [x] A teljes kurzus lezárása: fogalomtár és kereső, végső ellenőrzés a GitHub Pages alkönyvtárából.
 - [x] 11. fejezet: zárthelyi-gyakorló a 2025. december 5-i minta-zh alapján.
+- [x] 12. fejezet: a 2026. december 5-i zárthelyi kidolgozása.
 
 ## Az elkészült alkalmazás
 
@@ -58,7 +59,9 @@ A tizedik fejezet a PDF 299–307. oldalát dolgozza fel. Négy labor tartozik h
 
 A tizenegyedik, gyakorló fejezet (`fejezetek/11-zh-gyakorlo.html`) a 2025. december 5-i minta-zárthelyi mind a kilenc feladatát a feladatlap sorrendjében dolgozza fel. Minden feladathoz tartozik a feladatlap szó szerinti szövege, egy lenyitható megoldás a kulcslépésekkel (a teljes levezetésre a megfelelő fejezet hivatkozik) és egy gyakorló blokk új, ugyanolyan típusú kérdésekkel: 36 új igaz–hamis állítás, 8 kifejtős kérdés mintaválasszal, új láncolási, rezolúciós (köztük egy nem bizonyítható), predikátumlogikai, fuzzy (köztük egy hiányos szabálybázisú), keresési és genetikus feladatok. A keresési gyakorláshoz egy új, elfogadható és konzisztens becslésű gráf tartozik mind az öt keresővel, amelyet a kurzus `18_A_csillag_algoritmus.py` programjával is ellenőriztünk. Két eszköz segít: egy változatgenerátor a 4., 7. és 9. feladathoz, és egy önértékelő pontlap, amely a gyenge pontokhoz tartozó fejezetekre mutat. Egy döntési táblázat, tizennégy fogalomkártya és tizenkét kvízkérdés zárja. A számításokat a tesztelt `assets/js/zh.js` modell végzi.
 
-A 9., a 10. és a 11. fejezet ábráit, valamint a fogalomtárat generálóscriptek állítják elő az `eszkozok/` mappában; a futtatásukat a [HASZNALAT.md](HASZNALAT.md) írja le.
+A tizenkettedik fejezet (`fejezetek/12-zh-2026.html`) a 2026. december 5-i zárthelyi (14 oldal, 11 feladat, 100 pont) mind a tizenegy feladatát részletesen kidolgozza, a feladatlap fényképei (`../resources/zh`) alapján. Minden feladatnál szerepel a szó szerinti szöveg, a teljes megoldás magyarázattal és a tipikus hibák. A minta-zh-val azonos feladatok (13 igaz–hamis állítás, a két kifejtős kérdés, a keresési gráf, a lámpás GA, a fuzzy szabályozó) is teljes levezetést kaptak; az újak: két igaz–hamis állítás (A*, softmax), előreláncolás egy épületvezérlőn, új propozíciós és predikátumlogikai rezolúció, egy ReLU–küszöb–lineáris háló és ugyanez softmax-kimenettel. A két hálót és a gráfot újrarajzoltuk; a keresőfákat és a fronttáblázatokat a tesztelt `assets/js/search.js` számolja. Egy kiigazítás (túlbecslő h(W), nem létező H) és két kiegészítés (a fénykép olvasata, a softmax szerepe), döntési táblázat, tíz fogalomkártya és tíz kvízkérdés tartozik hozzá.
+
+A 9–12. fejezet ábráit, valamint a fogalomtárat generálóscriptek állítják elő az `eszkozok/` mappában; a futtatásukat a [HASZNALAT.md](HASZNALAT.md) írja le.
 
 Ellenőrzés: [ELLENORZES-02.md](ELLENORZES-02.md), [ELLENORZES-03.md](ELLENORZES-03.md), [ELLENORZES-04.md](ELLENORZES-04.md), [ELLENORZES-05.md](ELLENORZES-05.md), [ELLENORZES-06.md](ELLENORZES-06.md), [ELLENORZES-07.md](ELLENORZES-07.md), [ELLENORZES-08.md](ELLENORZES-08.md), [ELLENORZES-09.md](ELLENORZES-09.md), [ELLENORZES-10.md](ELLENORZES-10.md).
 
