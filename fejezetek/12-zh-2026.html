@@ -204,6 +204,25 @@
 <li><strong>R2 · 2. LÉPÉS</strong>aktív</li>
 <li><strong>R3 · 3. LÉPÉS</strong>fűtés be</li>
 </ol>
+<p>Ugyanez függőségi faként. Lent a kezdeti tények vannak, fent a végkövetkeztetés. Egy szabály a feltételeiből a következményébe vezet. Az ívvel összekötött élek ÉS-kapcsolatot jelölnek: a szabály csak akkor sül el, ha az összes feltétele tény. A szaggatott ág az R4: a feltétele, az „ablak nyitva”, nincs a ténybázisban, ezért a „fűtés ki” nem vezethető le.</p>
+<figure class="u-plot u-plot-wide" id="futes-fa"><svg viewBox="0 0 490 330" role="img" aria-labelledby="futes-fa-t"><title id="futes-fa-t">A 4. feladat függőségi fája. A mozgás és a sötét tényből az R1 az 1. lépésben a világítást vezeti le. A világításból az R2 a 2. lépésben az aktív tényt. Az aktív és a bent tényből az R3 a 3. lépésben a fűtés be következtetést. Az R4 az ablak nyitva feltételből a fűtés ki következményt adná, de az ablak nyitva nem tény, mert a kezdeti ténybázisban az ablak zárva szerepel; ez az ág szaggatott.</title><defs><marker id="ff-ny" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="u-arrowhead"/></marker></defs>
+<path class="u-edge" d="M62 284L98 228" marker-end="url(#ff-ny)"/><path class="u-edge" d="M178 284L142 228" marker-end="url(#ff-ny)"/><path class="u-edge" d="M87 246Q120 262 153 246"/>
+<path class="u-edge" d="M120 194V148" marker-end="url(#ff-ny)"/>
+<path class="u-edge" d="M120 114L178 58" marker-end="url(#ff-ny)"/><path class="u-edge" d="M294 284L221 58" marker-end="url(#ff-ny)"/><path class="u-edge" d="M159 76Q193 94 227 76"/>
+<path class="u-edge u-fa-off" d="M410 154V58" marker-end="url(#ff-ny)"/>
+<text x="120" y="277" text-anchor="middle" class="u-fa-rule">R1 · 1. lépés</text><text x="128" y="175" class="u-fa-rule">R2 · 2. lépés</text><text x="192" y="110" text-anchor="middle" class="u-fa-rule">R3 · 3. lépés</text>
+<text x="418" y="102" class="u-fa-rule u-fa-muted">R4</text><text x="418" y="118" class="u-fa-rule u-fa-muted">nem sül el</text>
+<rect class="u-fa-goal" x="148" y="24" width="104" height="32" rx="6"/><text x="200" y="45" class="u-fa-name"><tspan font-weight="bold">fűtés be</tspan></text>
+<rect class="u-fa-no" x="358" y="24" width="104" height="32" rx="6"/><text x="410" y="45" class="u-fa-name u-fa-muted">fűtés ki</text>
+<rect class="u-fa-derived" x="68" y="114" width="104" height="32" rx="6"/><text x="120" y="135" class="u-fa-name">aktív</text>
+<rect class="u-fa-no" x="358" y="154" width="104" height="32" rx="6"/><text x="410" y="175" class="u-fa-name u-fa-muted">ablak nyitva</text>
+<text x="410" y="210" text-anchor="middle" class="u-svg-small u-fa-muted">✗ nem tény: a T₀-ban</text><text x="410" y="226" text-anchor="middle" class="u-svg-small u-fa-muted">az „ablak zárva” van</text>
+<rect class="u-fa-derived" x="68" y="194" width="104" height="32" rx="6"/><text x="120" y="215" class="u-fa-name">világítás</text>
+<rect class="u-fa-fact" x="10" y="284" width="104" height="32" rx="6"/><text x="62" y="305" class="u-fa-name">mozgás</text>
+<rect class="u-fa-fact" x="126" y="284" width="104" height="32" rx="6"/><text x="178" y="305" class="u-fa-name">sötét</text>
+<rect class="u-fa-fact" x="242" y="284" width="104" height="32" rx="6"/><text x="294" y="305" class="u-fa-name">bent</text>
+<rect class="u-fa-fact" x="358" y="284" width="104" height="32" rx="6"/><text x="410" y="305" class="u-fa-name">ablak zárva</text>
+</svg><figcaption>A 4. feladat függőségi fája. Az alsó sor a kezdeti ténybázis (T₀), a fölötte lévő dobozok levezetett tények, a vastag zöld keretes a végkövetkeztetés. Szaggatott: nem levezethető. Az ív ÉS-kapcsolatot jelöl, a nyilak a következtetés irányába, a tényektől a cél felé mutatnak. Az „ablak zárva” tény, de egyik szabály sem használja.</figcaption></figure>
 <p><strong>(c) Melyik szabály hányadik lépésben?</strong> R₁ = 1., R₂ = 2., R₃ = 3. lépés, R₄ = egyik lépésben sem (nem sül el, mert az ablak nincs nyitva). Az R₄-hez tehát „–” vagy „nem használjuk” kerül, nem egy szám.</p>
 <p><strong>(d) Végső ténybázis.</strong></p>
 <p class="u-formula">T<sub>utolsó</sub> = T₃ = {mozgás, sötét, bent, ablak zárva, világítás, aktív, fűtés be}</p>

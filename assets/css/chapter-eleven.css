@@ -456,3 +456,14 @@ svg text{fill:var(--ink)}
 svg .u-wt{font-size:13px;font-weight:bold;fill:var(--ink);paint-order:stroke;stroke:var(--u-card);stroke-width:4px;stroke-linejoin:round}
 @media(max-width:760px){.u-plot-fw{padding:.3rem}.u-plot-fw svg .u-wt{font-size:21px;stroke-width:5px}.u-plot-fw svg .u-svg-small{font-size:17px}}
 @media print{svg .u-wt{stroke:#fff}}
+/* 12. fejezet · függőségi fa (4. feladat) */
+#futes-fa svg{max-width:520px}
+svg .u-fa-fact{fill:var(--u-accent-bg);stroke:var(--u-accent);stroke-width:2}
+svg .u-fa-derived{fill:var(--paper);stroke:var(--u-accent);stroke-width:2}
+svg .u-fa-goal{fill:var(--paper);stroke:var(--u-ok);stroke-width:3.2}
+svg .u-fa-no{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .u-fa-off{stroke:var(--muted);stroke-dasharray:5 4}
+svg .u-fa-name{font-size:13px;text-anchor:middle}
+svg .u-fa-rule{font-size:12px;font-weight:bold;fill:var(--u-accent);paint-order:stroke;stroke:var(--u-card);stroke-width:4px;stroke-linejoin:round}
+svg .u-fa-muted{fill:var(--muted)}
+@media print{svg .u-fa-rule{stroke:#fff}#futes-fa rect{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
